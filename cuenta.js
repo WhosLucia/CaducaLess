@@ -57,7 +57,7 @@ const despensa = {
     const tamanoPagina = 200;
     for (let inicio = 0; ; inicio += tamanoPagina) {
       const pagina = resultado(await clienteSupabase.from("alimentos")
-        .select("id,nombre,cantidad,categoria,fecha,estado,cerrado_en").eq("usuario_id", usuario)
+        .select("id,nombre,cantidad,categoria,fecha,estado,cerrado_en,creado_en").eq("usuario_id", usuario)
         .order("id").range(inicio, inicio + tamanoPagina - 1));
       registros.push(...pagina);
       if (pagina.length < tamanoPagina) return registros;
@@ -122,9 +122,9 @@ function iniciarCuenta() {
     cambiosEnCurso.clear();
     formulario.reset();
     filtro.value = "";
+    categoriaFiltro = "";
     aviso.textContent = "";
     panelTelegram.hidden = true;
-    panelTelegram.open = false;
     abrirTelegram.hidden = true;
     abrirTelegram.removeAttribute("href");
     estadoTelegram.textContent = "";
@@ -137,6 +137,9 @@ function iniciarCuenta() {
       avisoCodigo.textContent = "";
     }
     mostrar();
+    // Al cambiar de cuenta se vuelve a la primera diapositiva (Registrar).
+    marcarDiapositiva(0);
+    carrusel.scrollLeft = 0;
     aplicarVista();
   });
 }

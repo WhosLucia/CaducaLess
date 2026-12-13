@@ -15,6 +15,9 @@ const dialogoUnidades = document.querySelector("#dialogo-unidades");
 const formUnidades = document.querySelector("#form-unidades");
 let idEditando = null;
 let revisionInventario = 0;
+const chipsCategorias = document.querySelector("#chips-categorias");
+const listaRecientes = document.querySelector("#recientes");
+let categoriaFiltro = "";
 
 function diasRestantes(fecha, ahora) {
   const inicio = Date.UTC(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
@@ -43,10 +46,12 @@ function tarjeta(alimento, ahora) {
   selector.value = alimento.estado;
   selector.disabled = cambiosEnCurso.has(alimento.id);
   selector.setAttribute("aria-label", "Estado de " + alimento.nombre);
+  articulo.classList.add(claseCategoria(alimento.categoria));
+  articulo.querySelector(".emoji").textContent = emojiAlimento(alimento.nombre, alimento.categoria);
   articulo.querySelector("h3").textContent = alimento.nombre;
   articulo.querySelector(".badge").textContent = alimento.estado;
   const fecha = formatoFecha.format(new Date(alimento.fecha + "T00:00:00Z"));
-  articulo.querySelector(".detail").textContent = [alimento.categoria, alimento.cantidad + " ud.", fecha].join(" · ");
+  articulo.querySelector(".detail").textContent = alimento.cantidad + " ud. · " + fecha;
   const dias = diasRestantes(alimento.fecha, ahora);
   const plazo = articulo.querySelector(".days");
   plazo.textContent = alimento.estado === "disponible" ? textoPlazo(dias) : "Registro cerrado";
@@ -152,19 +157,79 @@ function mostrar() {
     ? proximo.nombre + " · " + textoPlazo(diasRestantes(proximo.fecha, ahora))
     : "Consulta qué alimentos caducan primero.";
   mostrarEstadisticas(ahora);
-  const visibles = ordenados.filter(item => !filtro.value || item.estado === filtro.value);
-  lista.replaceChildren(...visibles.map(item => tarjeta(item, ahora)));
+  mostrarRecientes(ahora);
+  mostrarChips();
+  const visibles = ordenados.filter(item => (!filtro.value || item.estado === filtro.value) &&
+    (!categoriaFiltro || item.categoria === categoriaFiltro));
+  // Catálogo agrupado por categoría, en el orden fijo de las categorías.
+  lista.replaceChildren(...categorias.map(categoria => {
+    const delGrupo = visibles.filter(item => item.categoria === categoria);
+    if (!delGrupo.length) return null;
+    const grupo = elemento("section", "grupo " + claseCategoria(categoria));
+    const titulo = elemento("h3", "grupo-titulo");
+    titulo.append(elemento("span", "grupo-emoji", estiloCategorias[categoria].emoji), categoria + " ",
+      elemento("span", "grupo-numero", "(" + delGrupo.length + ")"));
+    titulo.firstChild.setAttribute("aria-hidden", "true");
+    const rejilla = elemento("div", "rejilla");
+    rejilla.append(...delGrupo.map(item => tarjeta(item, ahora)));
+    grupo.append(titulo, rejilla);
+    return grupo;
+  }).filter(Boolean));
   if (!visibles.length) {
     const vacio = document.createElement("div");
     vacio.className = "empty";
     const titulo = document.createElement("strong");
-    titulo.textContent = alimentos.length ? "Ningún alimento en este estado" : "Inventario vacío";
+    titulo.textContent = alimentos.length ? "Ningún alimento con estos filtros" : "Inventario vacío";
     const ayuda = document.createElement("p");
-    ayuda.textContent = alimentos.length ? "Elige otro estado para ver más alimentos." : "Añade el primer alimento con su fecha de caducidad.";
+    ayuda.textContent = alimentos.length ? "Elige otro estado o categoría para ver más alimentos." : "Añade el primer alimento con su fecha de caducidad.";
     vacio.append(titulo, ayuda);
     lista.append(vacio);
   }
 }
+
+// Botones de categoría del catálogo: "Todas" y una por categoría, con su número de alimentos.
+function mostrarChips() {
+  const opciones = [["", "Todas", "🧺", alimentos.length], ...categorias.map(categoria =>
+    [categoria, categoria, estiloCategorias[categoria].emoji, alimentos.filter(item => item.categoria === categoria).length])];
+  chipsCategorias.replaceChildren(...opciones.map(([valor, texto, emoji, numero]) => {
+    const boton = elemento("button", "chip" + (valor ? " " + claseCategoria(valor) : ""));
+    boton.type = "button";
+    boton.dataset.categoria = valor;
+    boton.setAttribute("aria-pressed", String(valor === categoriaFiltro));
+    const icono = elemento("span", "", emoji);
+    icono.setAttribute("aria-hidden", "true");
+    boton.append(icono, texto + " ", elemento("span", "chip-numero", String(numero)));
+    return boton;
+  }));
+}
+
+// Los 5 alimentos disponibles añadidos más recientemente.
+function mostrarRecientes(ahora) {
+  const recientes = alimentos.filter(item => item.estado === "disponible")
+    .sort((primero, segundo) => (segundo.creado_en || "").localeCompare(primero.creado_en || ""))
+    .slice(0, 5);
+  if (!recientes.length) {
+    listaRecientes.replaceChildren(elemento("li", "reciente-vacio", "Aquí aparecerán los últimos alimentos que añadas."));
+    return;
+  }
+  listaRecientes.replaceChildren(...recientes.map(item => {
+    const fila = elemento("li", "reciente " + claseCategoria(item.categoria));
+    const icono = elemento("span", "emoji", emojiAlimento(item.nombre, item.categoria));
+    icono.setAttribute("aria-hidden", "true");
+    const dias = diasRestantes(item.fecha, ahora);
+    const plazo = elemento("span", "reciente-plazo" + (dias <= 2 ? " urgent" : ""), textoPlazo(dias));
+    fila.append(icono, elemento("strong", "", item.nombre), plazo);
+    return fila;
+  }));
+}
+
+chipsCategorias.addEventListener("click", evento => {
+  const boton = evento.target.closest(".chip");
+  if (!boton) return;
+  categoriaFiltro = boton.dataset.categoria;
+  mostrar();
+  chipsCategorias.querySelector('[data-categoria="' + CSS.escape(categoriaFiltro) + '"]').focus();
+});
 
 async function cargar() {
   try {
@@ -425,3 +490,66 @@ function actualizarAlCambiarElDia() {
 }
 
 actualizarAlCambiarElDia();
+
+// Apartados en diapositivas: las pestañas y el deslizamiento horizontal muestran una diapositiva cada vez.
+const pestanasApartados = Array.from(document.querySelectorAll(".secciones [role=tab]"));
+const carrusel = document.querySelector("#carrusel");
+const barraApartados = document.querySelector(".secciones");
+const diapositivas = Array.from(carrusel.children);
+const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+let diapositivaActiva = 0;
+let finDeslizamiento;
+
+// El carrusel toma la altura de la diapositiva visible para no dejar huecos debajo.
+function ajustarAlturaCarrusel() {
+  carrusel.style.height = diapositivas[diapositivaActiva].offsetHeight + "px";
+}
+
+function marcarDiapositiva(indice) {
+  diapositivaActiva = indice;
+  pestanasApartados.forEach((pestana, posicion) => {
+    pestana.setAttribute("aria-selected", String(posicion === indice));
+    pestana.tabIndex = posicion === indice ? 0 : -1;
+  });
+  diapositivas.forEach((diapositiva, posicion) => { diapositiva.inert = posicion !== indice; });
+  ajustarAlturaCarrusel();
+}
+
+function irADiapositiva(indice, conFoco = false) {
+  const comportamiento = movimientoReducido.matches ? "auto" : "smooth";
+  marcarDiapositiva(indice);
+  carrusel.scrollTo({ left: indice * carrusel.clientWidth, behavior: comportamiento });
+  // Si se había bajado por la página, se sube al principio del apartado nuevo.
+  const inicioApartados = barraApartados.getBoundingClientRect().top + window.scrollY;
+  if (window.scrollY > inicioApartados) window.scrollTo({ top: inicioApartados, behavior: comportamiento });
+  if (conFoco) pestanasApartados[indice].focus({ preventScroll: true });
+}
+
+pestanasApartados.forEach((pestana, indice) => {
+  pestana.addEventListener("click", () => irADiapositiva(indice));
+  pestana.addEventListener("keydown", evento => {
+    const ultimo = pestanasApartados.length - 1;
+    const destino = { ArrowRight: indice === ultimo ? 0 : indice + 1, ArrowLeft: indice === 0 ? ultimo : indice - 1, Home: 0, End: ultimo }[evento.key];
+    if (destino === undefined) return;
+    evento.preventDefault();
+    irADiapositiva(destino, true);
+  });
+});
+
+// Al deslizar con el dedo o el trackpad, la pestaña se actualiza cuando el carrusel se detiene.
+carrusel.addEventListener("scroll", () => {
+  clearTimeout(finDeslizamiento);
+  finDeslizamiento = setTimeout(() => {
+    const indice = Math.round(carrusel.scrollLeft / carrusel.clientWidth);
+    if (indice !== diapositivaActiva && diapositivas[indice]) marcarDiapositiva(indice);
+  }, 90);
+}, { passive: true });
+
+window.addEventListener("resize", () => {
+  carrusel.scrollLeft = diapositivaActiva * carrusel.clientWidth;
+  ajustarAlturaCarrusel();
+});
+new ResizeObserver(ajustarAlturaCarrusel).observe(carrusel.parentElement);
+diapositivas.forEach(diapositiva => new ResizeObserver(ajustarAlturaCarrusel).observe(diapositiva));
+marcarDiapositiva(0);
+document.querySelector("#ver-catalogo").addEventListener("click", () => irADiapositiva(1));

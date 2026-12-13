@@ -5,18 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Mi despensa · CaducaLess</title>
-  <link rel="stylesheet" href="estilos.css?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+  <link rel="stylesheet" href="estilos.css?v=7">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous" defer></script>
-  <script src="supabase-config.js?v=6" defer></script>
-  <script src="cuenta.js?v=6" defer></script>
-  <script src="interfaz.js?v=6" defer></script>
-  <script src="codigos.js?v=6" defer></script>
-  <script src="telegram.js?v=6" defer></script>
-  <script src="recetas.js?v=6" defer></script>
+  <script src="supabase-config.js?v=7" defer></script>
+  <script src="cuenta.js?v=7" defer></script>
+  <script src="iconos.js?v=7" defer></script>
+  <script src="interfaz.js?v=7" defer></script>
+  <script src="codigos.js?v=7" defer></script>
+  <script src="telegram.js?v=7" defer></script>
+  <script src="recetas.js?v=7" defer></script>
 </head>
 <body>
-  <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong><button id="salir" type="button" hidden>Cerrar sesión</button></div></header>
-  <section class="panel cuenta" aria-labelledby="cuenta-titulo">
+  <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong></div></header>
+  <section class="cuenta" aria-labelledby="cuenta-titulo">
+    <div class="cuenta-portada">
+      <p class="cuenta-lema">Tu despensa, sin sustos</p>
+      <p class="cuenta-texto">Apunta lo que compras, mira qué caduca primero y aprovecha lo que tienes con recetas y avisos por Telegram.</p>
+      <ul class="cuenta-emojis" aria-hidden="true"><li class="cat-frutas">🍅</li><li class="cat-lacteos">🥛</li><li class="cat-pan">🍞</li><li class="cat-carne">🐟</li><li class="cat-congelados">🧊</li><li class="cat-otros">🥫</li></ul>
+    </div>
+    <div class="panel cuenta-caja">
     <h1 id="cuenta-titulo">Tu cuenta</h1>
     <div class="pestanas" role="tablist" aria-label="Acceso a la cuenta">
       <button type="button" role="tab" id="pestana-entrar" aria-controls="form-entrar" aria-selected="true">Iniciar sesión</button>
@@ -47,73 +57,108 @@
       <label>Repite la contraseña<input name="repetida" type="password" minlength="8" autocomplete="new-password" required></label>
       <button class="primary" type="submit">Guardar contraseña</button>
     </form>
+    </div>
   </section>
   <main id="despensa" hidden>
-    <section class="hero" aria-labelledby="title">
-      <div class="fruit" aria-hidden="true"></div>
-      <p id="today"></p><h1 id="title">Mi despensa</h1>
-      <p id="summary">Consulta qué alimentos caducan primero.</p>
-    </section>
-    <section class="counts" aria-label="Número de registros por estado">
-      <div><small>Disponibles</small><strong id="available">0</strong></div>
-      <div><small>Consumidos</small><strong id="used">0</strong></div>
-      <div><small>Desperdiciados</small><strong id="lost">0</strong></div>
+    <section class="banner" aria-labelledby="title">
+      <div class="banner-texto">
+        <p id="today"></p>
+        <h1 id="title">Mi despensa</h1>
+        <p id="summary">Consulta qué alimentos caducan primero.</p>
+      </div>
+      <div class="counts" role="group" aria-label="Número de registros por estado">
+        <div><small>Disponibles</small><strong id="available">0</strong></div>
+        <div><small>Consumidos</small><strong id="used">0</strong></div>
+        <div><small>Desperdiciados</small><strong id="lost">0</strong></div>
+      </div>
     </section>
     <p id="notice" role="status"></p>
-    <details class="panel telegram" id="telegram" hidden>
-      <summary>Avisos de caducidad por Telegram</summary>
-      <p>Recibe un aviso con los alimentos de tu despensa que caducan hoy o en los próximos dos días.</p>
-      <div class="actions">
-        <button type="button" class="primary" id="telegram-vincular">Vincular Telegram</button>
-        <button type="button" id="telegram-quitar" hidden>Desvincular</button>
-        <a id="telegram-abrir" target="_blank" rel="noopener noreferrer" hidden>Abrir el bot en Telegram</a>
+    <nav class="secciones" role="tablist" aria-label="Apartados de la despensa">
+      <button type="button" role="tab" id="tab-registrar" aria-controls="diapo-registrar" aria-selected="true"><span aria-hidden="true">＋</span>Registrar</button>
+      <button type="button" role="tab" id="tab-catalogo" aria-controls="diapo-catalogo" aria-selected="false" tabindex="-1"><span aria-hidden="true">▦</span>Catálogo</button>
+      <button type="button" role="tab" id="tab-recetas" aria-controls="diapo-recetas" aria-selected="false" tabindex="-1"><span aria-hidden="true">✦</span>Recetas</button>
+      <button type="button" role="tab" id="tab-cuenta" aria-controls="diapo-cuenta" aria-selected="false" tabindex="-1"><span aria-hidden="true">⚙</span>Cuenta</button>
+    </nav>
+    <div class="tablero">
+      <div class="carrusel" id="carrusel">
+        <section class="diapositiva" id="diapo-registrar" role="tabpanel" aria-labelledby="tab-registrar">
+          <div class="panel">
+            <h2>Añadir alimento</h2>
+            <form id="entry">
+              <label>Nombre del alimento<input name="name" placeholder="Ej. Yogur natural" required maxlength="80"></label>
+              <div class="pair"><label>Cantidad <span>(uds.)</span><input type="number" name="quantity" value="1" min="1" max="99999" step="1" required></label>
+              <label>Categoría<select name="category" required><option value="">Selecciona</option></select></label></div>
+              <label>Fecha de caducidad<input type="date" name="expiry" required min="1000-01-01" max="9999-12-31"></label>
+              <button class="primary">＋ Añadir al inventario</button>
+            </form>
+            <details class="make" id="lector">
+              <summary>Escanear código de barras</summary>
+              <p>Busca el nombre y la categoría del producto. Introduce la caducidad que figura en el envase.</p>
+              <button type="button" class="primary" id="camara">Activar cámara</button>
+              <video id="vista-codigo" playsinline muted hidden aria-label="Vista de la cámara"></video>
+              <form id="buscar-codigo">
+                <label>Código de barras<input name="codigo" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Número bajo las barras" required></label>
+                <button type="submit">Buscar producto</button>
+              </form>
+              <p id="aviso-codigo" role="status"></p>
+            </details>
+          </div>
+          <div class="panel recientes">
+            <div class="heading">
+              <h2 id="recientes-titulo">Añadidos recientemente</h2>
+              <button type="button" class="enlace" id="ver-catalogo">Ver todo el catálogo</button>
+            </div>
+            <ul id="recientes" aria-labelledby="recientes-titulo"></ul>
+          </div>
+        </section>
+        <section class="diapositiva" id="diapo-catalogo" role="tabpanel" aria-labelledby="tab-catalogo">
+          <div class="panel inventory">
+            <div class="heading"><h2>Catálogo</h2><label class="filter"><span class="sr">Filtrar por estado</span><select id="filter"><option value="">Todos los estados</option><option value="disponible">Disponibles</option><option value="consumido">Consumidos</option><option value="desperdiciado">Desperdiciados</option></select></label></div>
+            <div class="chips" id="chips-categorias" role="group" aria-label="Filtrar por categoría"></div>
+            <div id="items" role="region" aria-label="Lista de alimentos" tabindex="0"></div>
+          </div>
+        </section>
+        <section class="diapositiva" id="diapo-recetas" role="tabpanel" aria-labelledby="tab-recetas">
+          <div class="panel recetas">
+            <div class="heading">
+              <h2 id="recetas-titulo">Recetas con tu despensa</h2>
+              <button type="button" class="primary" id="sugerir-recetas">Sugerir recetas</button>
+            </div>
+            <p class="detail">Dos recetas de hasta 20 minutos. Al pedirlas, se envían a Gemini los nombres de hasta 10 alimentos disponibles.</p>
+            <p id="recetas-estado" role="status"></p>
+            <div id="recetas-lista"></div>
+          </div>
+        </section>
+        <section class="diapositiva" id="diapo-cuenta" role="tabpanel" aria-labelledby="tab-cuenta">
+          <div class="panel ajustes-cuenta" id="ajustes-cuenta">
+            <h2>Tu cuenta</h2>
+            <p class="detail">Sesión iniciada como <strong id="cuenta-correo"></strong>.</p>
+            <button id="salir" type="button" class="secundario" hidden>Cerrar sesión</button>
+          </div>
+          <div class="panel telegram" id="telegram" hidden>
+            <h2>Avisos por Telegram</h2>
+            <p>Recibe un aviso con los alimentos de tu despensa que caducan hoy o en los próximos dos días.</p>
+            <div class="actions">
+              <button type="button" class="primary" id="telegram-vincular">Vincular Telegram</button>
+              <button type="button" class="secundario" id="telegram-quitar" hidden>Desvincular</button>
+              <a id="telegram-abrir" target="_blank" rel="noopener noreferrer" hidden>Abrir el bot en Telegram</a>
+            </div>
+            <p id="telegram-estado" role="status"></p>
+          </div>
+          <div class="panel zona-peligro">
+            <h2>Borrar la cuenta</h2>
+            <p class="detail">Si borras tu cuenta se eliminarán para siempre tus alimentos, el vínculo con Telegram y tus consultas de recetas.</p>
+            <button type="button" class="peligro" id="borrar-cuenta">Borrar mi cuenta</button>
+          </div>
+        </section>
       </div>
-      <p id="telegram-estado" role="status"></p>
-    </details>
-    <div class="workspace">
-      <section class="panel"><h2>Añadir alimento</h2>
-        <details class="make" id="lector">
-          <summary>Escanear código de barras</summary>
-          <p>Busca el nombre y la categoría del producto. Introduce la caducidad que figura en el envase.</p>
-          <button type="button" class="primary" id="camara">Activar cámara</button>
-          <video id="vista-codigo" playsinline muted hidden aria-label="Vista de la cámara"></video>
-          <form id="buscar-codigo">
-            <label>Código de barras<input name="codigo" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Número bajo las barras" required></label>
-            <button type="submit">Buscar producto</button>
-          </form>
-          <p id="aviso-codigo" role="status"></p>
-        </details>
-        <form id="entry">
-          <label>Nombre del alimento<input name="name" placeholder="Ej. Yogur natural" required maxlength="80"></label>
-          <div class="pair"><label>Cantidad <span>(uds.)</span><input type="number" name="quantity" value="1" min="1" max="99999" step="1" required></label>
-          <label>Categoría<select name="category" required><option value="">Selecciona</option></select></label></div>
-          <label>Fecha de caducidad<input type="date" name="expiry" required min="1000-01-01" max="9999-12-31"></label>
-          <button class="primary">＋ Añadir al inventario</button>
-        </form>
-      </section>
-      <section class="panel inventory"><div class="heading"><h2>Inventario</h2><label class="filter"><span class="sr">Filtrar por estado</span><select id="filter"><option value="">Todos los estados</option><option value="disponible">Disponibles</option><option value="consumido">Consumidos</option><option value="desperdiciado">Desperdiciados</option></select></label></div>
-        <div id="items" role="region" aria-label="Lista de alimentos" tabindex="0"></div>
-      </section>
+      <aside class="lateral" aria-labelledby="estadisticas-titulo">
+        <section class="panel estadisticas" id="estadisticas">
+          <h2 id="estadisticas-titulo">Tus estadísticas</h2>
+          <div id="estadisticas-contenido"></div>
+        </section>
+      </aside>
     </div>
-    <details class="panel estadisticas" id="estadisticas">
-      <summary>Tus estadísticas</summary>
-      <div id="estadisticas-contenido"></div>
-    </details>
-    <section class="panel recetas" aria-labelledby="recetas-titulo">
-      <div class="heading">
-        <h2 id="recetas-titulo">Recetas con tu despensa</h2>
-        <button type="button" class="primary" id="sugerir-recetas">Sugerir recetas</button>
-      </div>
-      <p class="detail">Dos recetas de hasta 20 minutos. Al pedirlas, se envían a Gemini los nombres de hasta 10 alimentos disponibles.</p>
-      <p id="recetas-estado" role="status"></p>
-      <div id="recetas-lista"></div>
-    </section>
-    <details class="panel ajustes-cuenta" id="ajustes-cuenta">
-      <summary>Tu cuenta</summary>
-      <p class="detail">Sesión iniciada como <strong id="cuenta-correo"></strong>.</p>
-      <p class="detail">Si borras tu cuenta se eliminarán para siempre tus alimentos, el vínculo con Telegram y tus consultas de recetas.</p>
-      <button type="button" class="peligro" id="borrar-cuenta">Borrar mi cuenta</button>
-    </details>
   </main>
   <dialog id="dialogo-editar" aria-labelledby="editar-titulo">
     <form id="form-editar" method="dialog">
@@ -154,11 +199,14 @@
     </form>
   </dialog>
   <template id="record">
-    <article>
-      <div class="row"><h3></h3><span class="badge"></span></div>
-      <p class="detail"></p>
+    <article class="alimento">
+      <div class="alimento-cabecera">
+        <span class="emoji" aria-hidden="true"></span>
+        <div class="alimento-texto"><h3></h3><p class="detail"></p></div>
+        <span class="badge"></span>
+      </div>
+      <span class="days"></span>
       <div class="row">
-        <span class="days"></span>
         <div class="actions">
           <select aria-label="Estado"><option value="disponible">Disponible</option><option value="consumido">Consumido</option><option value="desperdiciado">Desperdiciado</option></select>
           <button type="button" class="editar">Editar</button>
