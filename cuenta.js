@@ -2,7 +2,9 @@
 
 const categorias = ["Frutas y verduras", "Lácteos", "Carne y pescado", "Pan y cereales", "Congelados", "Otros"];
 const estados = ["disponible", "consumido", "desperdiciado"];
-const formularioCuenta = document.querySelector("#cuenta-form");
+const panelCuenta = document.querySelector(".cuenta");
+const pestanasCuenta = [...panelCuenta.querySelectorAll('[role="tab"]')];
+const formulariosCuenta = [...panelCuenta.querySelectorAll(".cuenta-form")];
 const mensajeCuenta = document.querySelector("#cuenta-aviso");
 const salir = document.querySelector("#salir");
 let usuarioActivo = null;
@@ -39,12 +41,14 @@ const despensa = {
 function iniciarCuenta() {
   const { url, clavePublicable } = configSupabase;
   if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url) || !clavePublicable.startsWith("sb_publishable_")) {
-    formularioCuenta.hidden = true;
+    panelCuenta.querySelector(".pestanas").hidden = true;
+    formulariosCuenta.forEach(formulario => { formulario.hidden = true; });
     mensajeCuenta.textContent = "Falta conectar Supabase. Sigue la guía README.md de esta carpeta.";
     return;
   }
   if (!window.supabase) {
-    formularioCuenta.hidden = true;
+    panelCuenta.querySelector(".pestanas").hidden = true;
+    formulariosCuenta.forEach(formulario => { formulario.hidden = true; });
     mensajeCuenta.textContent = "No se pudo cargar Supabase. Comprueba tu conexión.";
     return;
   }
@@ -72,7 +76,7 @@ function iniciarCuenta() {
       avisoCodigo.textContent = "";
     }
     mostrar();
-    formularioCuenta.closest(".cuenta").hidden = Boolean(usuario);
+    panelCuenta.hidden = Boolean(usuario);
     salir.hidden = !usuario;
     document.querySelector("#despensa").hidden = !usuario;
     if (usuario) setTimeout(() => {
@@ -82,28 +86,59 @@ function iniciarCuenta() {
   });
 }
 
-formularioCuenta.addEventListener("submit", async evento => {
-  evento.preventDefault();
-  const registro = evento.submitter?.value === "registro";
-  const email = formularioCuenta.elements.correo.value.trim();
-  const password = formularioCuenta.elements.contrasena.value;
-  const botones = [...formularioCuenta.querySelectorAll("button")];
-  botones.forEach(boton => { boton.disabled = true; });
-  try {
-    const credenciales = { email, password };
-    const auth = clienteSupabase.auth;
-    const vuelta = new URL(location.pathname, location.origin).href;
-    const data = resultado(registro
-      ? await auth.signUp({ ...credenciales, options: { emailRedirectTo: vuelta } })
-      : await auth.signInWithPassword(credenciales));
-    formularioCuenta.elements.contrasena.value = "";
-    mensajeCuenta.textContent = data.session ? "" : "Revisa tu correo para confirmar la cuenta e iniciar sesión.";
-  } catch {
-    mensajeCuenta.textContent = registro ? "No se pudo crear la cuenta. Revisa el correo y la contraseña o inténtalo en unos minutos." :
-      "No se pudo iniciar sesión. Revisa las credenciales y confirma tu correo.";
-  } finally {
-    botones.forEach(boton => { boton.disabled = false; });
-  }
+function elegirPestana(pestana, conFoco = false) {
+  pestanasCuenta.forEach(actual => {
+    const elegida = actual === pestana;
+    actual.setAttribute("aria-selected", String(elegida));
+    actual.tabIndex = elegida ? 0 : -1;
+    document.getElementById(actual.getAttribute("aria-controls")).hidden = !elegida;
+  });
+  mensajeCuenta.textContent = "";
+  if (conFoco) pestana.focus();
+}
+
+pestanasCuenta.forEach((pestana, indice) => {
+  pestana.addEventListener("click", () => elegirPestana(pestana));
+  pestana.addEventListener("keydown", evento => {
+    if (evento.key !== "ArrowLeft" && evento.key !== "ArrowRight") return;
+    evento.preventDefault();
+    const paso = evento.key === "ArrowRight" ? 1 : -1;
+    elegirPestana(pestanasCuenta[(indice + paso + pestanasCuenta.length) % pestanasCuenta.length], true);
+  });
+});
+
+formulariosCuenta.forEach(formularioCuenta => {
+  const registro = formularioCuenta.id === "form-registro";
+  const repetida = formularioCuenta.elements.repetida;
+  formularioCuenta.addEventListener("input", () => repetida?.setCustomValidity(""));
+  formularioCuenta.addEventListener("submit", async evento => {
+    evento.preventDefault();
+    const email = formularioCuenta.elements.correo.value.trim();
+    const password = formularioCuenta.elements.contrasena.value;
+    if (repetida && repetida.value !== password) {
+      repetida.setCustomValidity("Las contraseñas no coinciden.");
+      repetida.reportValidity();
+      return;
+    }
+    const boton = formularioCuenta.querySelector("button");
+    boton.disabled = true;
+    try {
+      const credenciales = { email, password };
+      const auth = clienteSupabase.auth;
+      const vuelta = new URL(location.pathname, location.origin).href;
+      const data = resultado(registro
+        ? await auth.signUp({ ...credenciales, options: { emailRedirectTo: vuelta } })
+        : await auth.signInWithPassword(credenciales));
+      formularioCuenta.elements.contrasena.value = "";
+      if (repetida) repetida.value = "";
+      mensajeCuenta.textContent = data.session ? "" : "Revisa tu correo para confirmar la cuenta e iniciar sesión.";
+    } catch {
+      mensajeCuenta.textContent = registro ? "No se pudo crear la cuenta. Revisa el correo y la contraseña o inténtalo en unos minutos." :
+        "No se pudo iniciar sesión. Revisa las credenciales y confirma tu correo.";
+    } finally {
+      boton.disabled = false;
+    }
+  });
 });
 
 salir.addEventListener("click", async () => {

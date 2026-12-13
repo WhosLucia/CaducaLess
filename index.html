@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Mi despensa · CaducaLess</title>
   <link rel="stylesheet" href="estilos.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous" defer></script>
   <script src="supabase-config.js" defer></script>
   <script src="cuenta.js" defer></script>
   <script src="interfaz.js" defer></script>
@@ -18,14 +18,21 @@
   <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong><button id="salir" type="button" hidden>Cerrar sesión</button></div></header>
   <section class="panel cuenta" aria-labelledby="cuenta-titulo">
     <h1 id="cuenta-titulo">Tu cuenta</h1>
+    <div class="pestanas" role="tablist" aria-label="Acceso a la cuenta">
+      <button type="button" role="tab" id="pestana-entrar" aria-controls="form-entrar" aria-selected="true">Iniciar sesión</button>
+      <button type="button" role="tab" id="pestana-registro" aria-controls="form-registro" aria-selected="false" tabindex="-1">Crear cuenta</button>
+    </div>
     <p id="cuenta-aviso" role="status"></p>
-    <form id="cuenta-form">
+    <form id="form-entrar" class="cuenta-form" role="tabpanel" aria-labelledby="pestana-entrar">
       <label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
       <label>Contraseña<input name="contrasena" type="password" minlength="8" autocomplete="current-password" required></label>
-      <div class="actions">
-        <button class="primary" type="submit" value="entrar">Iniciar sesión</button>
-        <button type="submit" value="registro">Crear cuenta</button>
-      </div>
+      <button class="primary" type="submit">Iniciar sesión</button>
+    </form>
+    <form id="form-registro" class="cuenta-form" role="tabpanel" aria-labelledby="pestana-registro" hidden>
+      <label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
+      <label>Contraseña <span>(mínimo 8 caracteres)</span><input name="contrasena" type="password" minlength="8" autocomplete="new-password" required></label>
+      <label>Repite la contraseña<input name="repetida" type="password" minlength="8" autocomplete="new-password" required></label>
+      <button class="primary" type="submit">Crear cuenta</button>
     </form>
   </section>
   <main id="despensa" hidden>

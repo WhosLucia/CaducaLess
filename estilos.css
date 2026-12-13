@@ -4,6 +4,10 @@ body{margin:0}
 [hidden]{display:none!important}
 .cuenta{width:min(480px,92%);margin:32px auto}
 .cuenta h1{font-size:clamp(34px,6vw,48px)}
+.pestanas{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#edf1e6;border-radius:11px;margin-bottom:16px}
+.pestanas button{background:transparent;font-weight:600;cursor:pointer;color:#47614e}
+.pestanas [aria-selected="true"]{background:#fffef9;color:#223d32;box-shadow:0 1px 3px #223d3226}
+#cuenta-aviso:empty{display:none}
 .telegram{margin-top:20px}
 .telegram summary{cursor:pointer;font-weight:650}
 .telegram p{margin:12px 0}
@@ -15,12 +19,10 @@ body{margin:0}
 #recetas-estado:empty{display:none}
 main,.bar{width:min(1100px,92%);margin:auto}
 header{background:#fffef9;border-bottom:1px solid #d9dfd2}
-.bar,.heading,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar,.heading,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bar{height:68px}
 .brand{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:-1.1px}
 .brand i{width:25px;height:23px;background:#558343;border-radius:80% 8% 80% 8%;transform:rotate(-8deg)}
-.local{font-size:13px;color:#47614e}
-.local:before{content:"";display:inline-block;width:7px;height:7px;background:#63934d;border-radius:50%;margin-right:7px}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#1b4739;color:#fffef5;padding:30px clamp(21px,4vw,48px);margin-top:26px;border-radius:20px 20px 0 0}
 .hero p{margin:0;max-width:70%;line-height:1.5;overflow-wrap:anywhere}
 #today{font-size:12px;letter-spacing:.09em;color:#dcebc7;text-transform:uppercase;font-weight:650}
@@ -66,7 +68,6 @@ h3{font-size:18px;overflow-wrap:anywhere;margin:0}
 .detail{color:#526454;margin:6px 0 10px}
 .days{font-weight:600}
 .urgent{color:#934b19}
-footer{justify-content:flex-end;margin:16px 0 28px}
 button:disabled{background:#e8ede2;color:#566553}
 #notice:not(:empty){padding:12px 16px;border-left:3px solid #689050;background:#edf2e3;margin:16px 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -76,10 +77,5 @@ button:disabled{background:#e8ede2;color:#566553}
 .make summary{cursor:pointer;font-weight:600}
 .make p{line-height:1.5;margin:12px 0}
 .make a{color:#265a42}
-.make [hidden]{display:none}
 article .detail{overflow-wrap:anywhere}
 #vista-codigo{width:100%;max-height:220px;background:#1b4739;border-radius:8px;margin-top:12px}
-.recetas{margin:20px 0 28px}
-.recetas .detail{margin-top:12px}
-#recetas-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
-#recetas-lista li{margin-bottom:6px;overflow-wrap:anywhere}
