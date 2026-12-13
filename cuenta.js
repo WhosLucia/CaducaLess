@@ -64,6 +64,7 @@ function iniciarCuenta() {
     abrirTelegram.hidden = true;
     abrirTelegram.removeAttribute("href");
     estadoTelegram.textContent = "";
+    limpiarRecetas();
     if (!usuario) {
       lector.open = false;
       detenerCamara();

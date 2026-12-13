@@ -12,6 +12,7 @@
   <script src="interfaz.js" defer></script>
   <script src="codigos.js" defer></script>
   <script src="telegram.js" defer></script>
+  <script src="recetas.js" defer></script>
 </head>
 <body>
   <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong><button id="salir" type="button" hidden>Cerrar sesión</button></div></header>
@@ -74,6 +75,15 @@
         <div id="items" role="region" aria-label="Lista de alimentos" tabindex="0"></div>
       </section>
     </div>
+    <section class="panel recetas" aria-labelledby="recetas-titulo">
+      <div class="heading">
+        <h2 id="recetas-titulo">Recetas con tu despensa</h2>
+        <button type="button" class="primary" id="sugerir-recetas">Sugerir recetas</button>
+      </div>
+      <p class="detail">Dos recetas de hasta 20 minutos. Al pedirlas, se envían a Gemini los nombres de hasta 10 alimentos disponibles.</p>
+      <p id="recetas-estado" role="status"></p>
+      <div id="recetas-lista"></div>
+    </section>
   </main>
   <template id="record">
     <article>

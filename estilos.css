@@ -8,6 +8,11 @@ body{margin:0}
 .telegram summary{cursor:pointer;font-weight:650}
 .telegram p{margin:12px 0}
 .telegram #telegram-estado:empty{display:none}
+.recetas{margin:20px 0 28px}
+.recetas .detail{margin-top:12px}
+#recetas-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+#recetas-lista li{margin-bottom:6px;overflow-wrap:anywhere}
+#recetas-estado:empty{display:none}
 main,.bar{width:min(1100px,92%);margin:auto}
 header{background:#fffef9;border-bottom:1px solid #d9dfd2}
 .bar,.heading,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
