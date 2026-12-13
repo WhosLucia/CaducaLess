@@ -83,3 +83,15 @@ button:disabled{background:#e8ede2;color:#566553}
 .make a{color:#265a42}
 article .detail{overflow-wrap:anywhere}
 #vista-codigo{width:100%;max-height:220px;background:#1b4739;border-radius:8px;margin-top:12px}
+.editar{font-size:13px;color:#265a42;background:#e9f0e4;cursor:pointer;min-height:43px}
+.editar:hover:not(:disabled){background:#dbe7d4}
+.editar:disabled{cursor:default}
+dialog{border:0;border-radius:14px;padding:0;width:min(440px,92vw);background:#fffef9;color:#223d32;box-shadow:0 12px 40px #223d3240}
+dialog::backdrop{background:#223d3266}
+dialog form{display:grid;gap:14px;padding:22px}
+dialog h2{margin:0;font-size:22px}
+.dialogo-botones{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.secundario{background:#edf1e6;color:#223d32;font-weight:600;cursor:pointer}
+.secundario:hover{background:#e1e8d9}
+.dialogo-aviso{margin:0;font-size:14px;color:#8f392d}
+.dialogo-aviso:empty{display:none}

@@ -68,6 +68,13 @@ const despensa = {
   async cambiarEstado(usuario, id, estado) {
     resultado(await clienteSupabase.from("alimentos").update({ estado }).eq("usuario_id", usuario).eq("id", id).select("id").single());
   },
+  async editar(usuario, id, cambios) {
+    resultado(await clienteSupabase.from("alimentos").update(cambios).eq("usuario_id", usuario).eq("id", id).select("id").single());
+  },
+  // Pasa algunas unidades de un lote disponible a un registro nuevo consumido o desperdiciado.
+  async separar(id, unidades, estado) {
+    resultado(await clienteSupabase.rpc("separar_alimento", { alimento: id, unidades, nuevo_estado: estado }));
+  },
   async eliminar(usuario, id) {
     resultado(await clienteSupabase.from("alimentos").delete().eq("usuario_id", usuario).eq("id", id).select("id").single());
   }

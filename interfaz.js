@@ -9,6 +9,11 @@ const formatoFecha = new Intl.DateTimeFormat("es", { dateStyle: "medium", timeZo
 const formatoHoy = new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "long" });
 let alimentos = [];
 const cambiosEnCurso = new Set();
+const dialogoEditar = document.querySelector("#dialogo-editar");
+const formEditar = document.querySelector("#form-editar");
+const dialogoUnidades = document.querySelector("#dialogo-unidades");
+const formUnidades = document.querySelector("#form-unidades");
+let idEditando = null;
 let revisionInventario = 0;
 
 function diasRestantes(fecha, ahora) {
@@ -30,6 +35,10 @@ function tarjeta(alimento, ahora) {
   eliminar.dataset.id = alimento.id;
   eliminar.setAttribute("aria-label", "Eliminar " + alimento.nombre + " de la despensa");
   eliminar.disabled = cambiosEnCurso.has(alimento.id);
+  const editar = articulo.querySelector(".editar");
+  editar.dataset.id = alimento.id;
+  editar.setAttribute("aria-label", "Editar " + alimento.nombre);
+  editar.disabled = cambiosEnCurso.has(alimento.id);
   selector.dataset.id = alimento.id;
   selector.value = alimento.estado;
   selector.disabled = cambiosEnCurso.has(alimento.id);
@@ -87,7 +96,10 @@ async function cargar() {
   }
 }
 
-categorias.forEach(categoria => campos.category.add(new Option(categoria, categoria)));
+categorias.forEach(categoria => {
+  campos.category.add(new Option(categoria, categoria));
+  formEditar.elements.category.add(new Option(categoria, categoria));
+});
 campos.name.addEventListener("input", () => campos.name.setCustomValidity(""));
 formulario.addEventListener("submit", async evento => {
   evento.preventDefault();
@@ -127,10 +139,19 @@ lista.addEventListener("change", async evento => {
   const lote = alimentos.find(alimento => alimento.id === id);
   if (!lote || lote.estado === estado || cambiosEnCurso.has(id)) return;
   const usuario = usuarioActivo;
+  let unidades = lote.cantidad;
+  if (lote.estado === "disponible" && lote.cantidad > 1) {
+    unidades = await pedirUnidades(lote, estado);
+    if (!unidades || usuario !== usuarioActivo) {
+      mostrar();
+      return;
+    }
+  }
   cambiosEnCurso.add(id);
   mostrar();
   try {
-    await despensa.cambiarEstado(usuario, id, estado);
+    if (unidades < lote.cantidad) await despensa.separar(id, unidades, estado);
+    else await despensa.cambiarEstado(usuario, id, estado);
     if (usuario !== usuarioActivo) return;
     await cargar();
     aviso.textContent = "Estado guardado en la despensa.";
@@ -143,6 +164,114 @@ lista.addEventListener("change", async evento => {
   mostrar();
   const actual = Array.from(lista.querySelectorAll("select")).find(elemento => elemento.dataset.id === selector.dataset.id);
   (actual || filtro).focus();
+});
+
+// Pregunta cuántas unidades del lote cambian de estado. Devuelve null si se cancela.
+function pedirUnidades(lote, estado) {
+  return new Promise(resolver => {
+    let elegidas = null;
+    const entrada = formUnidades.elements.unidades;
+    entrada.max = lote.cantidad;
+    entrada.value = lote.cantidad;
+    entrada.setCustomValidity("");
+    formUnidades.querySelector(".dialogo-aviso").textContent = "";
+    document.querySelector("#unidades-ayuda").textContent = "Tienes " + lote.cantidad + " ud. de «" + lote.nombre +
+      "». Indica cuántas se marcan como " + estado + ". El resto seguirá disponible.";
+    const alEnviar = evento => {
+      evento.preventDefault();
+      const valor = entrada.valueAsNumber;
+      if (!Number.isInteger(valor) || valor < 1 || valor > lote.cantidad) {
+        entrada.setCustomValidity("Elige un número entre 1 y " + lote.cantidad + ".");
+        entrada.reportValidity();
+        return;
+      }
+      elegidas = valor;
+      dialogoUnidades.close();
+    };
+    const alCerrar = () => {
+      formUnidades.removeEventListener("submit", alEnviar);
+      dialogoUnidades.removeEventListener("close", alCerrar);
+      resolver(elegidas);
+    };
+    formUnidades.addEventListener("submit", alEnviar);
+    dialogoUnidades.addEventListener("close", alCerrar);
+    dialogoUnidades.showModal();
+    entrada.select();
+  });
+}
+
+formUnidades.elements.unidades.addEventListener("input", evento => evento.target.setCustomValidity(""));
+[dialogoEditar, dialogoUnidades].forEach(dialogo => {
+  dialogo.querySelector(".secundario").addEventListener("click", () => dialogo.close());
+});
+
+function abrirEdicion(lote) {
+  idEditando = lote.id;
+  const elementos = formEditar.elements;
+  elementos.name.value = lote.nombre;
+  elementos.name.setCustomValidity("");
+  elementos.quantity.value = lote.cantidad;
+  elementos.category.value = lote.categoria;
+  elementos.expiry.value = lote.fecha;
+  formEditar.querySelector(".dialogo-aviso").textContent = "";
+  dialogoEditar.showModal();
+  elementos.name.focus();
+}
+
+formEditar.elements.name.addEventListener("input", evento => evento.target.setCustomValidity(""));
+formEditar.addEventListener("submit", async evento => {
+  evento.preventDefault();
+  const elementos = formEditar.elements;
+  const lote = alimentos.find(alimento => alimento.id === idEditando);
+  if (!lote) {
+    dialogoEditar.close();
+    return;
+  }
+  const nombre = elementos.name.value.trim();
+  if (!nombre) {
+    elementos.name.setCustomValidity("Escribe el nombre del alimento.");
+    elementos.name.reportValidity();
+    return;
+  }
+  const cambios = {};
+  if (nombre !== lote.nombre) cambios.nombre = nombre;
+  if (elementos.quantity.valueAsNumber !== lote.cantidad) cambios.cantidad = elementos.quantity.valueAsNumber;
+  if (elementos.category.value !== lote.categoria) cambios.categoria = elementos.category.value;
+  if (elementos.expiry.value !== lote.fecha) cambios.fecha = elementos.expiry.value;
+  if (!Object.keys(cambios).length) {
+    dialogoEditar.close();
+    return;
+  }
+  const usuario = usuarioActivo;
+  const boton = formEditar.querySelector(".primary");
+  boton.disabled = true;
+  cambiosEnCurso.add(lote.id);
+  try {
+    await despensa.editar(usuario, lote.id, cambios);
+    if (usuario !== usuarioActivo) return;
+    dialogoEditar.close();
+    await cargar();
+    aviso.textContent = (cambios.nombre ?? lote.nombre) + ": cambios guardados.";
+  } catch {
+    formEditar.querySelector(".dialogo-aviso").textContent = "No se pudieron guardar los cambios. Comprueba tu conexión y vuelve a intentarlo.";
+  } finally {
+    boton.disabled = false;
+    cambiosEnCurso.delete(lote.id);
+    if (usuario === usuarioActivo) mostrar();
+  }
+});
+
+dialogoEditar.addEventListener("close", () => {
+  const boton = Array.from(lista.querySelectorAll(".editar")).find(elemento => elemento.dataset.id === idEditando);
+  idEditando = null;
+  boton?.focus();
+});
+
+lista.addEventListener("click", evento => {
+  const boton = evento.target.closest(".editar");
+  if (!boton || cambiosEnCurso.has(boton.dataset.id)) return;
+  const lote = alimentos.find(alimento => alimento.id === boton.dataset.id);
+  if (lote) abrirEdicion(lote);
 });
 
 lista.addEventListener("click", async evento => {
