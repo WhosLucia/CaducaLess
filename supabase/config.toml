@@ -1,0 +1,8 @@
+[functions.telegram-caducaless]
+verify_jwt = false
+
+[functions.recetas-caducaless]
+verify_jwt = true
+
+[functions.borrar-cuenta-caducaless]
+verify_jwt = true
