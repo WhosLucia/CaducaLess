@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Mi despensa · CaducaLess</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="cuenta.js" defer></script>
+  <script src="interfaz.js" defer></script>
+  <script src="codigos.js" defer></script>
+</head>
+<body>
+  <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong><button id="salir" type="button" hidden>Cerrar sesión</button></div></header>
+  <section class="panel cuenta" aria-labelledby="cuenta-titulo">
+    <h1 id="cuenta-titulo">Tu cuenta</h1>
+    <p id="cuenta-aviso" role="status"></p>
+    <form id="cuenta-form">
+      <label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
+      <label>Contraseña<input name="contrasena" type="password" minlength="8" autocomplete="current-password" required></label>
+      <div class="actions">
+        <button class="primary" type="submit" value="entrar">Iniciar sesión</button>
+        <button type="submit" value="registro">Crear cuenta</button>
+      </div>
+    </form>
+  </section>
+  <main id="despensa" hidden>
+    <section class="hero" aria-labelledby="title">
+      <div class="fruit" aria-hidden="true"></div>
+      <p id="today"></p><h1 id="title">Mi despensa</h1>
+      <p id="summary">Consulta qué alimentos caducan primero.</p>
+    </section>
+    <section class="counts" aria-label="Número de registros por estado">
+      <div><small>Disponibles</small><strong id="available">0</strong></div>
+      <div><small>Consumidos</small><strong id="used">0</strong></div>
+      <div><small>Desperdiciados</small><strong id="lost">0</strong></div>
+    </section>
+    <p id="notice" role="status"></p>
+    <div class="workspace">
+      <section class="panel"><h2>Añadir alimento</h2>
+        <details class="make" id="lector">
+          <summary>Escanear código de barras</summary>
+          <p>Busca el nombre y la categoría del producto. Introduce la caducidad que figura en el envase.</p>
+          <button type="button" class="primary" id="camara">Activar cámara</button>
+          <video id="vista-codigo" playsinline muted hidden aria-label="Vista de la cámara"></video>
+          <form id="buscar-codigo">
+            <label>Código de barras<input name="codigo" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Número bajo las barras" required></label>
+            <button type="submit">Buscar producto</button>
+          </form>
+          <p id="aviso-codigo" role="status"></p>
+        </details>
+        <form id="entry">
+          <label>Nombre del alimento<input name="name" placeholder="Ej. Yogur natural" required maxlength="80"></label>
+          <div class="pair"><label>Cantidad <span>(uds.)</span><input type="number" name="quantity" value="1" min="1" max="99999" step="1" required></label>
+          <label>Categoría<select name="category" required><option value="">Selecciona</option></select></label></div>
+          <label>Fecha de caducidad<input type="date" name="expiry" required min="1000-01-01" max="9999-12-31"></label>
+          <button class="primary">＋ Añadir al inventario</button>
+        </form>
+      </section>
+      <section class="panel inventory"><div class="heading"><h2>Inventario</h2><label class="filter"><span class="sr">Filtrar por estado</span><select id="filter"><option value="">Todos los estados</option><option value="disponible">Disponibles</option><option value="consumido">Consumidos</option><option value="desperdiciado">Desperdiciados</option></select></label></div>
+        <div id="items" role="region" aria-label="Lista de alimentos" tabindex="0"></div>
+      </section>
+    </div>
+  </main>
+  <template id="record">
+    <article>
+      <div class="row"><h3></h3><span class="badge"></span></div>
+      <p class="detail"></p>
+      <div class="row">
+        <span class="days"></span>
+        <div class="actions">
+          <select aria-label="Estado"><option value="disponible">Disponible</option><option value="consumido">Consumido</option><option value="desperdiciado">Desperdiciado</option></select>
+          <button type="button" class="eliminar">Eliminar</button>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
