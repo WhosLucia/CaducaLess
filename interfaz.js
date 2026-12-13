@@ -54,6 +54,89 @@ function tarjeta(alimento, ahora) {
   return articulo;
 }
 
+// Estadísticas de desperdicio, en unidades, calculadas con los alimentos ya cargados.
+const contenidoEstadisticas = document.querySelector("#estadisticas-contenido");
+const formatoMes = new Intl.DateTimeFormat("es", { month: "short", year: "2-digit" });
+
+function elemento(etiqueta, clase, texto) {
+  const nodo = document.createElement(etiqueta);
+  if (clase) nodo.className = clase;
+  if (texto !== undefined) nodo.textContent = texto;
+  return nodo;
+}
+
+function sumar(registros) {
+  const consumidas = registros.filter(item => item.estado === "consumido").reduce((total, item) => total + item.cantidad, 0);
+  const tiradas = registros.filter(item => item.estado === "desperdiciado").reduce((total, item) => total + item.cantidad, 0);
+  const total = consumidas + tiradas;
+  return { consumidas, tiradas, total, porcentaje: total ? Math.round(tiradas / total * 100) : null };
+}
+
+function tarjetaResumen(titulo, datos) {
+  const caja = elemento("div", "est-tarjeta");
+  caja.append(elemento("h3", "", titulo));
+  const datosLista = elemento("dl");
+  [["Consumidas", datos.consumidas + " ud."], ["Desperdiciadas", datos.tiradas + " ud."],
+    ["Desperdicio", datos.porcentaje === null ? "—" : datos.porcentaje + " %"]].forEach(([nombre, valor]) => {
+    datosLista.append(elemento("dt", "", nombre), elemento("dd", "", valor));
+  });
+  caja.append(datosLista);
+  return caja;
+}
+
+function mostrarEstadisticas(ahora) {
+  const cerrados = alimentos.filter(item => item.estado !== "disponible");
+  if (!cerrados.length) {
+    contenidoEstadisticas.replaceChildren(elemento("p", "detail",
+      "Aún no hay datos. Cuando marques alimentos como consumidos o desperdiciados, aquí verás cuánto aprovechas y cuánto tiras."));
+    return;
+  }
+  const claveMes = fecha => fecha.getFullYear() + "-" + fecha.getMonth();
+  const conFecha = cerrados.filter(item => item.cerrado_en);
+  const esteMes = conFecha.filter(item => claveMes(new Date(item.cerrado_en)) === claveMes(ahora));
+  const resumen = elemento("div", "est-resumen");
+  resumen.append(tarjetaResumen("Este mes", sumar(esteMes)), tarjetaResumen("En total", sumar(cerrados)));
+
+  const meses = [];
+  for (let atras = 5; atras >= 0; atras--) {
+    const inicio = new Date(ahora.getFullYear(), ahora.getMonth() - atras, 1);
+    meses.push({ inicio, ...sumar(conFecha.filter(item => claveMes(new Date(item.cerrado_en)) === claveMes(inicio))) });
+  }
+  const maximo = Math.max(1, ...meses.map(mes => mes.total));
+  const barras = elemento("div", "est-meses");
+  meses.forEach(mes => {
+    const fila = elemento("div", "est-mes");
+    fila.setAttribute("aria-label", formatoMes.format(mes.inicio) + ": " + mes.consumidas + " consumidas, " + mes.tiradas + " desperdiciadas");
+    const pista = elemento("div", "est-pista");
+    const consumido = elemento("span", "est-consumido");
+    consumido.style.width = mes.consumidas / maximo * 100 + "%";
+    const tirado = elemento("span", "est-tirado");
+    tirado.style.width = mes.tiradas / maximo * 100 + "%";
+    pista.append(consumido, tirado);
+    fila.append(elemento("span", "est-etiqueta", formatoMes.format(mes.inicio)), pista,
+      elemento("span", "est-cifras", mes.consumidas + " / " + mes.tiradas));
+    barras.append(fila);
+  });
+  const leyenda = elemento("p", "est-leyenda");
+  leyenda.append(elemento("span", "est-punto est-consumido"), " Consumidas ", elemento("span", "est-punto est-tirado"), " Desperdiciadas (ud.)");
+
+  const porCategoria = categorias.map(categoria => ({
+    categoria, unidades: cerrados.filter(item => item.estado === "desperdiciado" && item.categoria === categoria)
+      .reduce((total, item) => total + item.cantidad, 0)
+  })).filter(fila => fila.unidades).sort((primera, segunda) => segunda.unidades - primera.unidades);
+  const listaCategorias = elemento("ol", "est-categorias");
+  porCategoria.forEach(fila => listaCategorias.append(elemento("li", "", fila.categoria + ": " + fila.unidades + " ud.")));
+
+  const partes = [resumen, elemento("h3", "", "Últimos 6 meses"), barras, leyenda, elemento("h3", "", "Lo que más desperdicias")];
+  partes.push(porCategoria.length ? listaCategorias : elemento("p", "detail", "Todavía no has desperdiciado nada. ¡Bien hecho!"));
+  const sinFecha = cerrados.length - conFecha.length;
+  if (sinFecha) {
+    partes.push(elemento("p", "est-nota", sinFecha + (sinFecha === 1 ? " registro antiguo no tiene" : " registros antiguos no tienen") +
+      " fecha: cuenta en el total, pero no en los meses."));
+  }
+  contenidoEstadisticas.replaceChildren(...partes);
+}
+
 function mostrar() {
   const ahora = new Date();
   document.querySelector("#today").textContent = formatoHoy.format(ahora);
@@ -68,6 +151,7 @@ function mostrar() {
   document.querySelector("#summary").textContent = proximo
     ? proximo.nombre + " · " + textoPlazo(diasRestantes(proximo.fecha, ahora))
     : "Consulta qué alimentos caducan primero.";
+  mostrarEstadisticas(ahora);
   const visibles = ordenados.filter(item => !filtro.value || item.estado === filtro.value);
   lista.replaceChildren(...visibles.map(item => tarjeta(item, ahora)));
   if (!visibles.length) {

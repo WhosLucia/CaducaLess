@@ -57,7 +57,7 @@ const despensa = {
     const tamanoPagina = 200;
     for (let inicio = 0; ; inicio += tamanoPagina) {
       const pagina = resultado(await clienteSupabase.from("alimentos")
-        .select("id,nombre,cantidad,categoria,fecha,estado").eq("usuario_id", usuario)
+        .select("id,nombre,cantidad,categoria,fecha,estado,cerrado_en").eq("usuario_id", usuario)
         .order("id").range(inicio, inicio + tamanoPagina - 1));
       registros.push(...pagina);
       if (pagina.length < tamanoPagina) return registros;
