@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Mi despensa · CaducaLess</title>
-  <link rel="stylesheet" href="estilos.css?v=3">
+  <link rel="stylesheet" href="estilos.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous" defer></script>
-  <script src="supabase-config.js?v=3" defer></script>
-  <script src="cuenta.js?v=3" defer></script>
-  <script src="interfaz.js?v=3" defer></script>
-  <script src="codigos.js?v=3" defer></script>
-  <script src="telegram.js?v=3" defer></script>
-  <script src="recetas.js?v=3" defer></script>
+  <script src="supabase-config.js?v=4" defer></script>
+  <script src="cuenta.js?v=4" defer></script>
+  <script src="interfaz.js?v=4" defer></script>
+  <script src="codigos.js?v=4" defer></script>
+  <script src="telegram.js?v=4" defer></script>
+  <script src="recetas.js?v=4" defer></script>
 </head>
 <body>
   <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong><button id="salir" type="button" hidden>Cerrar sesión</button></div></header>
@@ -104,6 +104,12 @@
       <p id="recetas-estado" role="status"></p>
       <div id="recetas-lista"></div>
     </section>
+    <details class="panel ajustes-cuenta" id="ajustes-cuenta">
+      <summary>Tu cuenta</summary>
+      <p class="detail">Sesión iniciada como <strong id="cuenta-correo"></strong>.</p>
+      <p class="detail">Si borras tu cuenta se eliminarán para siempre tus alimentos, el vínculo con Telegram y tus consultas de recetas.</p>
+      <button type="button" class="peligro" id="borrar-cuenta">Borrar mi cuenta</button>
+    </details>
   </main>
   <dialog id="dialogo-editar" aria-labelledby="editar-titulo">
     <form id="form-editar" method="dialog">
@@ -128,6 +134,18 @@
       <div class="dialogo-botones">
         <button type="button" class="secundario" value="cancelar">Cancelar</button>
         <button class="primary" type="submit">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="dialogo-borrar" aria-labelledby="borrar-titulo">
+    <form id="form-borrar">
+      <h2 id="borrar-titulo">Borrar tu cuenta</h2>
+      <p class="ayuda">Se borrarán tu cuenta y todos tus datos: alimentos, vínculo con Telegram y consultas de recetas. <strong>No se puede deshacer.</strong></p>
+      <label>Escribe tu contraseña para confirmar<input name="contrasena" type="password" autocomplete="current-password" required></label>
+      <p class="dialogo-aviso" role="status"></p>
+      <div class="dialogo-botones">
+        <button type="button" class="secundario">Cancelar</button>
+        <button type="submit" class="peligro">Borrar definitivamente</button>
       </div>
     </form>
   </dialog>

@@ -95,3 +95,8 @@ dialog h2{margin:0;font-size:22px}
 .secundario:hover{background:#e1e8d9}
 .dialogo-aviso{margin:0;font-size:14px;color:#8f392d}
 .dialogo-aviso:empty{display:none}
+.ajustes-cuenta{margin:0 0 28px}
+.ajustes-cuenta summary{cursor:pointer;font-weight:650}
+.ajustes-cuenta .detail{margin:12px 0}
+.peligro{background:#a33b2c;color:white;font-weight:650;cursor:pointer}
+.peligro:hover:not(:disabled){background:#86301f}

@@ -11,6 +11,7 @@ const formRecuperar = document.querySelector("#form-recuperar");
 const formNueva = document.querySelector("#form-nueva");
 const salir = document.querySelector("#salir");
 let usuarioActivo = null;
+let correoActivo = "";
 let clienteSupabase;
 // true mientras el usuario vuelve del enlace de recuperación y aún no ha elegido contraseña nueva.
 let recuperando = false;
@@ -108,6 +109,8 @@ function iniciarCuenta() {
   clienteSupabase.auth.onAuthStateChange((evento, sesion) => {
     if (evento === "PASSWORD_RECOVERY") recuperando = true;
     const usuario = sesion?.user.id ?? null;
+    correoActivo = sesion?.user.email ?? "";
+    document.querySelector("#cuenta-correo").textContent = correoActivo;
     if (usuario === usuarioActivo) {
       if (evento === "PASSWORD_RECOVERY") aplicarVista();
       return;
@@ -248,6 +251,58 @@ formNueva.addEventListener("submit", async evento => {
         : "No se pudo guardar la contraseña. Si el enlace es antiguo, pide uno nuevo.";
   } finally {
     boton.disabled = false;
+  }
+});
+
+const dialogoBorrar = document.querySelector("#dialogo-borrar");
+const formBorrar = document.querySelector("#form-borrar");
+const avisoBorrar = formBorrar.querySelector(".dialogo-aviso");
+
+document.querySelector("#borrar-cuenta").addEventListener("click", () => {
+  formBorrar.reset();
+  avisoBorrar.textContent = "";
+  dialogoBorrar.showModal();
+  formBorrar.elements.contrasena.focus();
+});
+formBorrar.querySelector(".secundario").addEventListener("click", () => dialogoBorrar.close());
+
+formBorrar.addEventListener("submit", async evento => {
+  evento.preventDefault();
+  const botones = formBorrar.querySelectorAll("button");
+  botones.forEach(boton => { boton.disabled = true; });
+  avisoBorrar.textContent = "Borrando la cuenta…";
+  try {
+    // Volver a iniciar sesión demuestra que quien borra conoce la contraseña.
+    const { error: errorContrasena } = await clienteSupabase.auth.signInWithPassword({
+      email: correoActivo, password: formBorrar.elements.contrasena.value
+    });
+    if (errorContrasena) {
+      avisoBorrar.textContent = errorContrasena.code === "invalid_credentials"
+        ? "La contraseña no es correcta."
+        : "No se pudo comprobar la contraseña. Inténtalo en unos minutos.";
+      return;
+    }
+    const { error } = await clienteSupabase.functions.invoke("borrar-cuenta-caducaless", { body: {} });
+    if (error) {
+      const fallo = await error.context?.json?.().catch(() => null);
+      avisoBorrar.textContent = fallo?.mensaje ?? "No se pudo borrar la cuenta. Inténtalo de nuevo en unos minutos.";
+      return;
+    }
+    dialogoBorrar.close();
+    document.querySelector("#ajustes-cuenta").open = false;
+    // El usuario ya no existe: si Supabase no puede cerrar la sesión, se olvida la guardada en este navegador.
+    const { error: errorSalir } = await clienteSupabase.auth.signOut({ scope: "local" }).catch(fallo => ({ error: fallo }));
+    if (errorSalir) {
+      Object.keys(localStorage).filter(clave => clave.startsWith("sb-")).forEach(clave => localStorage.removeItem(clave));
+      location.reload();
+      return;
+    }
+    mensajeCuenta.textContent = "Tu cuenta y todos sus datos se han borrado.";
+  } catch {
+    avisoBorrar.textContent = "No se pudo borrar la cuenta. Comprueba tu conexión y vuelve a intentarlo.";
+  } finally {
+    botones.forEach(boton => { boton.disabled = false; });
+    formBorrar.elements.contrasena.value = "";
   }
 });
 
