@@ -8,6 +8,10 @@ body{margin:0}
 .pestanas button{background:transparent;font-weight:600;cursor:pointer;color:#47614e}
 .pestanas [aria-selected="true"]{background:#fffef9;color:#223d32;box-shadow:0 1px 3px #223d3226}
 #cuenta-aviso:empty{display:none}
+.enlace{background:none;padding:4px 0;color:#265a42;text-decoration:underline;cursor:pointer;justify-self:start;font-size:14px}
+.enlace:hover{color:#18432f}
+.ayuda{font-size:14px;line-height:1.5;color:#526454;margin:0}
+#cuenta-aviso{line-height:1.5}
 .telegram{margin-top:20px}
 .telegram summary{cursor:pointer;font-weight:650}
 .telegram p{margin:12px 0}

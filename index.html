@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Mi despensa · CaducaLess</title>
-  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="estilos.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous" defer></script>
-  <script src="supabase-config.js" defer></script>
-  <script src="cuenta.js" defer></script>
-  <script src="interfaz.js" defer></script>
-  <script src="codigos.js" defer></script>
-  <script src="telegram.js" defer></script>
-  <script src="recetas.js" defer></script>
+  <script src="supabase-config.js?v=2" defer></script>
+  <script src="cuenta.js?v=2" defer></script>
+  <script src="interfaz.js?v=2" defer></script>
+  <script src="codigos.js?v=2" defer></script>
+  <script src="telegram.js?v=2" defer></script>
+  <script src="recetas.js?v=2" defer></script>
 </head>
 <body>
   <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong><button id="salir" type="button" hidden>Cerrar sesión</button></div></header>
@@ -27,12 +27,25 @@
       <label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
       <label>Contraseña<input name="contrasena" type="password" minlength="8" autocomplete="current-password" required></label>
       <button class="primary" type="submit">Iniciar sesión</button>
+      <button type="button" class="enlace" id="olvide">¿Has olvidado la contraseña?</button>
     </form>
     <form id="form-registro" class="cuenta-form" role="tabpanel" aria-labelledby="pestana-registro" hidden>
       <label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
       <label>Contraseña <span>(mínimo 8 caracteres)</span><input name="contrasena" type="password" minlength="8" autocomplete="new-password" required></label>
       <label>Repite la contraseña<input name="repetida" type="password" minlength="8" autocomplete="new-password" required></label>
       <button class="primary" type="submit">Crear cuenta</button>
+    </form>
+    <form id="form-recuperar" class="cuenta-extra" hidden>
+      <p class="ayuda">Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.</p>
+      <label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
+      <button class="primary" type="submit">Enviar enlace</button>
+      <button type="button" class="enlace" id="volver-entrar">Volver a iniciar sesión</button>
+    </form>
+    <form id="form-nueva" class="cuenta-extra" hidden>
+      <p class="ayuda">Escribe tu contraseña nueva. Después entrarás directamente en tu despensa.</p>
+      <label>Contraseña nueva <span>(mínimo 8 caracteres)</span><input name="contrasena" type="password" minlength="8" autocomplete="new-password" required></label>
+      <label>Repite la contraseña<input name="repetida" type="password" minlength="8" autocomplete="new-password" required></label>
+      <button class="primary" type="submit">Guardar contraseña</button>
     </form>
   </section>
   <main id="despensa" hidden>
