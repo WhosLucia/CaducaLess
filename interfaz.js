@@ -106,6 +106,9 @@ formulario.addEventListener("submit", async evento => {
     });
     if (usuario !== usuarioActivo) return;
     formulario.reset();
+    buscarCodigo.reset();
+    avisoCodigo.textContent = "";
+    detenerCamara();
     filtro.value = "";
     aviso.textContent = nombre + " se ha añadido al inventario.";
     await cargar();
