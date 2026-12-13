@@ -59,6 +59,11 @@ function iniciarCuenta() {
     formulario.reset();
     filtro.value = "";
     aviso.textContent = "";
+    panelTelegram.hidden = true;
+    panelTelegram.open = false;
+    abrirTelegram.hidden = true;
+    abrirTelegram.removeAttribute("href");
+    estadoTelegram.textContent = "";
     if (!usuario) {
       lector.open = false;
       detenerCamara();
@@ -69,7 +74,10 @@ function iniciarCuenta() {
     formularioCuenta.closest(".cuenta").hidden = Boolean(usuario);
     salir.hidden = !usuario;
     document.querySelector("#despensa").hidden = !usuario;
-    if (usuario) setTimeout(cargar, 0);
+    if (usuario) setTimeout(() => {
+      cargar();
+      actualizarTelegram();
+    }, 0);
   });
 }
 

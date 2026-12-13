@@ -4,6 +4,10 @@ body{margin:0}
 [hidden]{display:none!important}
 .cuenta{width:min(480px,92%);margin:32px auto}
 .cuenta h1{font-size:clamp(34px,6vw,48px)}
+.telegram{margin-top:20px}
+.telegram summary{cursor:pointer;font-weight:650}
+.telegram p{margin:12px 0}
+.telegram #telegram-estado:empty{display:none}
 main,.bar{width:min(1100px,92%);margin:auto}
 header{background:#fffef9;border-bottom:1px solid #d9dfd2}
 .bar,.heading,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}

@@ -11,6 +11,7 @@
   <script src="cuenta.js" defer></script>
   <script src="interfaz.js" defer></script>
   <script src="codigos.js" defer></script>
+  <script src="telegram.js" defer></script>
 </head>
 <body>
   <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong><button id="salir" type="button" hidden>Cerrar sesión</button></div></header>
@@ -38,6 +39,16 @@
       <div><small>Desperdiciados</small><strong id="lost">0</strong></div>
     </section>
     <p id="notice" role="status"></p>
+    <details class="panel telegram" id="telegram" hidden>
+      <summary>Avisos de caducidad por Telegram</summary>
+      <p>Recibe un aviso con los alimentos de tu despensa que caducan hoy o en los próximos dos días.</p>
+      <div class="actions">
+        <button type="button" class="primary" id="telegram-vincular">Vincular Telegram</button>
+        <button type="button" id="telegram-quitar" hidden>Desvincular</button>
+        <a id="telegram-abrir" target="_blank" rel="noopener noreferrer" hidden>Abrir el bot en Telegram</a>
+      </div>
+      <p id="telegram-estado" role="status"></p>
+    </details>
     <div class="workspace">
       <section class="panel"><h2>Añadir alimento</h2>
         <details class="make" id="lector">
