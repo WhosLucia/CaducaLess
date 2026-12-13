@@ -41,7 +41,7 @@ function tarjeta(alimento, ahora) {
   const dias = diasRestantes(alimento.fecha, ahora);
   const plazo = articulo.querySelector(".days");
   plazo.textContent = alimento.estado === "disponible" ? textoPlazo(dias) : "Registro cerrado";
-  plazo.classList.toggle("urgent", alimento.estado === "disponible" && dias <= 3);
+  plazo.classList.toggle("urgent", alimento.estado === "disponible" && dias <= 2);
   return articulo;
 }
 
