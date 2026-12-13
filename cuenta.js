@@ -116,6 +116,7 @@ function iniciarCuenta() {
       return;
     }
     usuarioActivo = usuario;
+    escucharDespensa(usuario);
     alimentos = [];
     revisionInventario++;
     cambiosEnCurso.clear();

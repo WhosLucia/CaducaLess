@@ -303,6 +303,33 @@ filtro.addEventListener("change", () => {
   lista.scrollTop = 0;
 });
 window.addEventListener("focus", cargar);
+
+// Tiempo real: Supabase avisa cuando cambia un alimento del usuario y la despensa se vuelve a leer.
+// Los datos del aviso no se usan; solo sirven como señal. Varios avisos seguidos se juntan en una lectura.
+let canalDespensa = null;
+let recargaPendiente;
+
+function programarRecarga() {
+  clearTimeout(recargaPendiente);
+  recargaPendiente = setTimeout(cargar, 300);
+}
+
+function escucharDespensa(usuario) {
+  clearTimeout(recargaPendiente);
+  if (canalDespensa) clienteSupabase.removeChannel(canalDespensa);
+  canalDespensa = null;
+  if (!usuario) return;
+  const tabla = { schema: "public", table: "alimentos" };
+  const propios = { ...tabla, filter: "usuario_id=eq." + usuario };
+  canalDespensa = clienteSupabase.channel("despensa-" + usuario)
+    .on("postgres_changes", { ...propios, event: "INSERT" }, programarRecarga)
+    .on("postgres_changes", { ...propios, event: "UPDATE" }, programarRecarga)
+    // Los borrados no se pueden filtrar por usuario: solo traen el id y se ignoran si no es de esta despensa.
+    .on("postgres_changes", { ...tabla, event: "DELETE" }, cambio => {
+      if (alimentos.some(alimento => alimento.id === cambio.old?.id)) programarRecarga();
+    })
+    .subscribe();
+}
 function actualizarAlCambiarElDia() {
   const ahora = new Date();
   const medianoche = new Date(ahora);
