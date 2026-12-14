@@ -109,6 +109,7 @@ main,.bar{width:min(1200px,92%);margin:0 auto}
 .carrusel{position:relative;display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:var(--radio);transition:height .25s ease}
 .carrusel::-webkit-scrollbar{display:none}
 .diapositiva{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;padding:0 2px 6px}
+.cuenta-bloques{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
 .lateral{position:sticky;top:76px}
 @media(prefers-reduced-motion:reduce){.carrusel{transition:none}}
 
@@ -270,7 +271,9 @@ dialog h2{margin:0;font-size:24px}
   #items{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable;padding:2px 4px 4px 2px}
   /* Cuenta: paneles en dos columnas */
   #diapo-cuenta{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  .zona-peligro{grid-column:1/-1}
+  #diapo-cuenta:has(> #informes-admin:not([hidden])) > .cuenta-bloques{
+    align-self:stretch;contain:size;overflow-y:auto;scrollbar-width:thin
+  }
 }
 
 /* Pantallas táctiles: botones de al menos 44 px */

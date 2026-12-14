@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="web/estilos.css?v=14">
+  <link rel="stylesheet" href="web/estilos.css?v=15">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous" defer></script>
   <script src="web/supabase-config.js?v=11" defer></script>
   <script src="web/cuenta.js?v=11" defer></script>
@@ -160,25 +160,27 @@
               <div><dt>Alimentos aprovechados declarados</dt><dd></dd></div>
             </dl>
           </section>
-          <div class="panel ajustes-cuenta" id="ajustes-cuenta">
-            <h2>Cuenta</h2>
-            <p class="detail">Sesión iniciada como <strong id="cuenta-correo"></strong>.</p>
-            <button id="salir" type="button" class="secundario" hidden>Cerrar sesión</button>
-          </div>
-          <div class="panel telegram" id="telegram" hidden>
-            <h2>Avisos por Telegram</h2>
-            <p>Recibe un aviso con los alimentos de tu despensa que caducan hoy o en los próximos dos días.</p>
-            <div class="actions">
-              <button type="button" class="primary" id="telegram-vincular">Vincular Telegram</button>
-              <button type="button" class="secundario" id="telegram-quitar" hidden>Desvincular</button>
-              <a id="telegram-abrir" target="_blank" rel="noopener noreferrer" hidden>Abrir el bot en Telegram</a>
+          <div class="cuenta-bloques">
+            <div class="panel ajustes-cuenta" id="ajustes-cuenta">
+              <h2>Cuenta</h2>
+              <p class="detail">Sesión iniciada como <strong id="cuenta-correo"></strong>.</p>
+              <button id="salir" type="button" class="secundario" hidden>Cerrar sesión</button>
             </div>
-            <p id="telegram-estado" role="status"></p>
-          </div>
-          <div class="panel zona-peligro">
-            <h2>Borrar la cuenta</h2>
-            <p class="detail">Si borras tu cuenta se eliminarán para siempre tus alimentos, el vínculo con Telegram y tus consultas de recetas.</p>
-            <button type="button" class="peligro" id="borrar-cuenta">Borrar mi cuenta</button>
+            <div class="panel telegram" id="telegram" hidden>
+              <h2>Avisos por Telegram</h2>
+              <p>Recibe un aviso con los alimentos de tu despensa que caducan hoy o en los próximos dos días.</p>
+              <div class="actions">
+                <button type="button" class="primary" id="telegram-vincular">Vincular Telegram</button>
+                <button type="button" class="secundario" id="telegram-quitar" hidden>Desvincular</button>
+                <a id="telegram-abrir" target="_blank" rel="noopener noreferrer" hidden>Abrir el bot en Telegram</a>
+              </div>
+              <p id="telegram-estado" role="status"></p>
+            </div>
+            <div class="panel zona-peligro">
+              <h2>Borrar la cuenta</h2>
+              <p class="detail">Si borras tu cuenta se eliminarán para siempre tus alimentos, el vínculo con Telegram y tus consultas de recetas.</p>
+              <button type="button" class="peligro" id="borrar-cuenta">Borrar mi cuenta</button>
+            </div>
           </div>
         </section>
       </div>
