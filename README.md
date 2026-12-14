@@ -56,3 +56,7 @@ el archivo con el nombre `borrar-cuenta-caducaless` y despliega. Deja activado
 - [RECETAS.md](RECETAS.md): sugerencia de recetas con Gemini.
 
 Los archivos SQL de `supabase/migrations/` se ejecutan en orden numérico.
+
+## Créditos
+
+- Foto de la pantalla de inicio de sesión (`img/verduras.webp`): [Marisol Benitez](https://unsplash.com/es/@marisolbenitez) en [Unsplash](https://unsplash.com/es/fotos/pila-de-verduras-QvkAQTNj4zk), con la licencia de Unsplash.

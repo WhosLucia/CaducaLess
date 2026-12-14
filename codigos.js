@@ -65,6 +65,18 @@ async function rellenarProducto(codigo) {
   }
 }
 
+// Enfoque automático continuo, si la cámara lo permite (sobre todo en móviles)
+async function enfocarContinuamente() {
+  const pista = videoCodigo.srcObject?.getVideoTracks?.()[0];
+  try {
+    if (pista?.getCapabilities?.().focusMode?.includes("continuous")) {
+      await pista.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
+    }
+  } catch {
+    // Si el navegador no lo admite, se sigue con el enfoque por defecto
+  }
+}
+
 function detenerCamara() {
   sesionCamara?.controles?.stop();
   videoCodigo.srcObject?.getTracks().forEach(pista => pista.stop());
@@ -102,19 +114,33 @@ camara.addEventListener("click", async () => {
     await bibliotecaLector;
     if (sesionCamara !== sesion) return;
     videoCodigo.hidden = false;
-    const escaner = new ZXingBrowser.BrowserMultiFormatOneDReader();
+    // Solo los formatos de los envases de comida (EAN-13, EAN-8 y UPC-A) y modo "esforzarse más".
+    // Claves de DecodeHintType en ZXing: 2 = POSSIBLE_FORMATS, 3 = TRY_HARDER.
+    const formatos = ZXingBrowser.BarcodeFormat;
+    const pistas = new Map([[2, [formatos.EAN_13, formatos.EAN_8, formatos.UPC_A]], [3, true]]);
+    // Intenta leer cada 0,1 s (antes, cada 0,5 s)
+    const escaner = new ZXingBrowser.BrowserMultiFormatOneDReader(pistas, { delayBetweenScanAttempts: 100, delayBetweenScanSuccess: 100 });
     sesion.controles = await escaner.decodeFromConstraints(
-      { audio: false, video: { facingMode: { ideal: "environment" } } }, videoCodigo,
+      { audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } }, videoCodigo,
       (resultado, error, controles) => {
         const codigo = resultado?.getText();
         if (sesionCamara !== sesion || !codigo || !codigoValido(codigo)) return;
+        // Doble lectura: el mismo código en dos fotogramas seguidos, para evitar lecturas erróneas
+        if (sesion.ultimoCodigo !== codigo) {
+          sesion.ultimoCodigo = codigo;
+          return;
+        }
         sesion.controles = controles;
         detenerCamara();
         campoCodigo.value = codigo;
         rellenarProducto(codigo);
       }
     );
-    if (sesionCamara !== sesion) sesion.controles.stop();
+    if (sesionCamara !== sesion) {
+      sesion.controles.stop();
+      return;
+    }
+    enfocarContinuamente();
   } catch {
     if (sesionCamara !== sesion) return;
     detenerCamara();

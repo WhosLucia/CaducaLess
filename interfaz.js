@@ -31,6 +31,13 @@ function textoPlazo(dias) {
   return "Quedan " + dias + " días";
 }
 
+function plazoCorto(dias) {
+  if (dias < 0) return "Caducado";
+  if (dias === 0) return "Hoy";
+  if (dias === 1) return "Mañana";
+  return dias + " días";
+}
+
 function tarjeta(alimento, ahora) {
   const articulo = document.querySelector("#record").content.firstElementChild.cloneNode(true);
   const selector = articulo.querySelector("select");
@@ -41,6 +48,8 @@ function tarjeta(alimento, ahora) {
   const editar = articulo.querySelector(".editar");
   editar.dataset.id = alimento.id;
   editar.setAttribute("aria-label", "Editar " + alimento.nombre);
+  editar.title = "Editar";
+  eliminar.title = "Eliminar";
   editar.disabled = cambiosEnCurso.has(alimento.id);
   selector.dataset.id = alimento.id;
   selector.value = alimento.estado;
@@ -49,12 +58,16 @@ function tarjeta(alimento, ahora) {
   articulo.classList.add(claseCategoria(alimento.categoria));
   articulo.querySelector(".emoji").textContent = emojiAlimento(alimento.nombre, alimento.categoria);
   articulo.querySelector("h3").textContent = alimento.nombre;
-  articulo.querySelector(".badge").textContent = alimento.estado;
+  articulo.querySelector("h3").title = alimento.nombre;
   const fecha = formatoFecha.format(new Date(alimento.fecha + "T00:00:00Z"));
   articulo.querySelector(".detail").textContent = alimento.cantidad + " ud. · " + fecha;
   const dias = diasRestantes(alimento.fecha, ahora);
   const plazo = articulo.querySelector(".days");
-  plazo.textContent = alimento.estado === "disponible" ? textoPlazo(dias) : "Registro cerrado";
+  // En la tarjeta se ve la versión corta; el lector de pantalla lee la frase completa.
+  const abierto = alimento.estado === "disponible";
+  plazo.textContent = abierto ? plazoCorto(dias) : "Cerrado";
+  plazo.setAttribute("aria-label", abierto ? textoPlazo(dias) : "Registro cerrado");
+  plazo.title = abierto ? textoPlazo(dias) : "Registro cerrado";
   plazo.classList.toggle("urgent", alimento.estado === "disponible" && dias <= 2);
   return articulo;
 }
@@ -167,9 +180,7 @@ function mostrar() {
     if (!delGrupo.length) return null;
     const grupo = elemento("section", "grupo " + claseCategoria(categoria));
     const titulo = elemento("h3", "grupo-titulo");
-    titulo.append(elemento("span", "grupo-emoji", estiloCategorias[categoria].emoji), categoria + " ",
-      elemento("span", "grupo-numero", "(" + delGrupo.length + ")"));
-    titulo.firstChild.setAttribute("aria-hidden", "true");
+    titulo.append(categoria + " ", elemento("span", "grupo-numero", String(delGrupo.length)));
     const rejilla = elemento("div", "rejilla");
     rejilla.append(...delGrupo.map(item => tarjeta(item, ahora)));
     grupo.append(titulo, rejilla);
@@ -501,9 +512,12 @@ let diapositivaActiva = 0;
 let finDeslizamiento;
 
 // El carrusel toma la altura de la diapositiva visible para no dejar huecos debajo.
+// En ordenador el panel ocupa la ventana y cada diapositiva tiene su propio desplazamiento (CSS).
+const pantallaCompleta = window.matchMedia("(min-width: 1024px) and (min-height: 640px)");
 function ajustarAlturaCarrusel() {
-  carrusel.style.height = diapositivas[diapositivaActiva].offsetHeight + "px";
+  carrusel.style.height = pantallaCompleta.matches ? "" : diapositivas[diapositivaActiva].offsetHeight + "px";
 }
+pantallaCompleta.addEventListener("change", ajustarAlturaCarrusel);
 
 function marcarDiapositiva(indice) {
   diapositivaActiva = indice;
