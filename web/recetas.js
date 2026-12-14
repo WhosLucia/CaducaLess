@@ -14,23 +14,33 @@ function limpiarRecetas() {
 
 function tarjetaReceta(receta) {
   const tarjeta = document.createElement("article");
+  tarjeta.className = "receta-tarjeta";
+  const cabecera = document.createElement("div");
+  cabecera.className = "receta-cabecera";
   const titulo = document.createElement("h3");
-  titulo.textContent = receta.titulo + " · " + receta.minutos + " min";
-  tarjeta.append(titulo);
-  for (const [etiqueta, ingredientes] of [["Tienes", receta.tienes], ["Te faltan", receta.faltan]]) {
+  titulo.textContent = receta.titulo;
+  const tiempo = document.createElement("span");
+  tiempo.className = "receta-tiempo";
+  tiempo.textContent = receta.minutos + " min";
+  cabecera.append(titulo, tiempo);
+  tarjeta.append(cabecera);
+  for (const [etiqueta, ingredientes] of [["De tu despensa", receta.tienes], ["Básicos que necesitas", receta.faltan]]) {
+    if (!ingredientes.length) continue;
     const texto = document.createElement("p");
     const rotulo = document.createElement("strong");
-    rotulo.textContent = etiqueta + ". ";
-    texto.append(rotulo, ingredientes.join(", ") || "Ninguno");
+    rotulo.textContent = etiqueta;
+    texto.append(rotulo, ingredientes.join(", "));
     tarjeta.append(texto);
   }
+  const preparacion = document.createElement("h4");
+  preparacion.textContent = "Preparación · 1 persona";
   const pasos = document.createElement("ol");
   for (const paso of receta.pasos) {
     const item = document.createElement("li");
     item.textContent = paso;
     pasos.append(item);
   }
-  tarjeta.append(pasos);
+  tarjeta.append(preparacion, pasos);
   return tarjeta;
 }
 

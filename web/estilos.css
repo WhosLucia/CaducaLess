@@ -175,7 +175,14 @@ main,.bar{width:min(1200px,92%);margin:0 auto}
 /* Recetas */
 .recetas .detail{margin-top:12px}
 #recetas-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
-#recetas-lista li{margin-bottom:6px;overflow-wrap:anywhere}
+.receta-tarjeta{min-width:0;padding:16px;border:1px solid #dce5da;border-radius:16px;background:#fafcf8}
+.receta-cabecera{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.receta-cabecera h3{margin:0;overflow-wrap:anywhere}
+.receta-tiempo{flex:none;padding:4px 9px;border-radius:999px;background:#e4efe1;color:#24543e;font-size:.8rem;font-weight:700}
+.receta-tarjeta p,.receta-tarjeta h4{margin:12px 0 0}
+.receta-tarjeta p strong{display:block}
+.receta-tarjeta ol{margin:6px 0 0;padding-inline-start:1.35rem}
+.receta-tarjeta li{margin-bottom:6px;overflow-wrap:anywhere}
 #recetas-estado:empty{display:none}
 
 /* Cuenta */
