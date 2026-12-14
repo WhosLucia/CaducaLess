@@ -112,7 +112,7 @@ Deno.serve(async peticion => {
     if (!nombres.length) return salida(422, { mensaje: "Añade un alimento disponible cuya fecha de caducidad no haya pasado." });
     const reserva = await servidor("reservar_consulta_recetas", { usuario: id });
     if (!reserva.ok) throw Error("Cuota no disponible");
-    if (!await reserva.json()) return salida(429, { mensaje: "Espera 30 segundos entre consultas. El límite es de 5 al día." });
+    if (!await reserva.json()) return salida(429, { mensaje: "Espera 30 segundos entre consultas. El límite es de 10 al día." });
     usuarioConCuota = id;
     const respuesta = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + modelo + ":generateContent", {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": claveGemini },
