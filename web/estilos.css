@@ -91,6 +91,10 @@ main,.bar{width:min(1200px,92%);margin:0 auto}
 #encuesta-satisfaccion p{margin:4px 0 0;font-size:14px}
 .encuesta-acciones{display:flex;flex-wrap:wrap;gap:8px}
 .encuesta-acciones a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;text-decoration:none}
+.informe-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:16px 0 0}
+.informe-datos div{padding:12px;border-radius:12px;background:var(--gris)}
+.informe-datos dt{font-size:13px;font-weight:600}
+.informe-datos dd{margin:4px 0 0;font-size:19px;font-weight:700}
 
 /* Pestañas de apartados */
 .secciones{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:14px 0 12px;background:var(--fondo);overflow-x:auto;scrollbar-width:none}

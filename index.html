@@ -8,16 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="web/estilos.css?v=10">
+  <link rel="stylesheet" href="web/estilos.css?v=11">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous" defer></script>
-  <script src="web/supabase-config.js?v=10" defer></script>
-  <script src="web/cuenta.js?v=10" defer></script>
-  <script src="web/iconos.js?v=10" defer></script>
-  <script src="web/interfaz.js?v=10" defer></script>
-  <script src="web/codigos.js?v=10" defer></script>
-  <script src="web/telegram.js?v=10" defer></script>
-  <script src="web/recetas.js?v=10" defer></script>
-  <script src="web/encuesta.js?v=10" defer></script>
+  <script src="web/supabase-config.js?v=11" defer></script>
+  <script src="web/cuenta.js?v=11" defer></script>
+  <script src="web/iconos.js?v=11" defer></script>
+  <script src="web/interfaz.js?v=11" defer></script>
+  <script src="web/codigos.js?v=11" defer></script>
+  <script src="web/telegram.js?v=11" defer></script>
+  <script src="web/recetas.js?v=11" defer></script>
+  <script src="web/encuesta.js?v=11" defer></script>
+  <script src="web/informes.js?v=11" defer></script>
 </head>
 <body>
   <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong></div></header>
@@ -143,6 +144,19 @@
           </div>
         </section>
         <section class="diapositiva" id="diapo-cuenta" role="tabpanel" aria-labelledby="tab-cuenta">
+          <section class="panel" id="informes-admin" aria-labelledby="informes-titulo" hidden>
+            <h2 id="informes-titulo">Estadísticas de administración</h2>
+            <p class="detail">Resultados semanales de la encuesta. Los alimentos aprovechados son cifras declaradas.</p>
+            <p id="informe-vacio" class="ayuda" hidden>Todavía no hay informes sincronizados.</p>
+            <label>Semana del informe<select id="informe-semana"></select></label>
+            <dl class="informe-datos" id="informe-datos">
+              <div><dt>Respuestas válidas</dt><dd></dd></div>
+              <div><dt>Recibieron algún aviso</dt><dd></dd></div>
+              <div><dt>Encontraron útil un aviso</dt><dd></dd></div>
+              <div><dt>Utilidad entre quienes recibieron avisos</dt><dd></dd></div>
+              <div><dt>Alimentos aprovechados declarados</dt><dd></dd></div>
+            </dl>
+          </section>
           <div class="panel ajustes-cuenta" id="ajustes-cuenta">
             <h2>Cuenta</h2>
             <p class="detail">Sesión iniciada como <strong id="cuenta-correo"></strong>.</p>
