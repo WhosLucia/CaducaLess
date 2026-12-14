@@ -25,12 +25,13 @@ function tarjetaReceta(receta) {
   cabecera.append(titulo, tiempo);
   tarjeta.append(cabecera);
   const rotulo = document.createElement("h4");
-  rotulo.textContent = "Lista de ingredientes";
+  rotulo.textContent = "Lista de ingredientes · 1 persona";
   const listaIngredientes = document.createElement("ul");
   for (const [ingredientes, estado] of [[receta.tienes, "en tu despensa"], [receta.faltan, "te falta"]]) {
     for (const ingrediente of ingredientes) {
       const item = document.createElement("li");
-      item.textContent = ingrediente + " (" + estado + ")";
+      const cantidad = receta.cantidades?.[ingrediente];
+      item.textContent = ingrediente + (cantidad ? " · " + cantidad : "") + " (" + estado + ")";
       listaIngredientes.append(item);
     }
   }
