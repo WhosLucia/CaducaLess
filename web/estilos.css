@@ -271,9 +271,7 @@ dialog h2{margin:0;font-size:24px}
   #items{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable;padding:2px 4px 4px 2px}
   /* Cuenta: paneles en dos columnas */
   #diapo-cuenta{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  #diapo-cuenta:has(> #informes-admin:not([hidden])) > .cuenta-bloques{
-    align-self:stretch;contain:size;overflow-y:auto;scrollbar-width:thin
-  }
+  #diapo-cuenta > #informes-admin{align-self:stretch}
 }
 
 /* Pantallas táctiles: botones de al menos 44 px */
