@@ -24,14 +24,17 @@ function tarjetaReceta(receta) {
   tiempo.textContent = receta.minutos + " min";
   cabecera.append(titulo, tiempo);
   tarjeta.append(cabecera);
-  for (const [etiqueta, ingredientes] of [["De tu despensa", receta.tienes], ["Básicos que necesitas", receta.faltan]]) {
-    if (!ingredientes.length) continue;
-    const texto = document.createElement("p");
-    const rotulo = document.createElement("strong");
-    rotulo.textContent = etiqueta;
-    texto.append(rotulo, ingredientes.join(", "));
-    tarjeta.append(texto);
+  const rotulo = document.createElement("h4");
+  rotulo.textContent = "Lista de ingredientes";
+  const listaIngredientes = document.createElement("ul");
+  for (const [ingredientes, estado] of [[receta.tienes, "en tu despensa"], [receta.faltan, "te falta"]]) {
+    for (const ingrediente of ingredientes) {
+      const item = document.createElement("li");
+      item.textContent = ingrediente + " (" + estado + ")";
+      listaIngredientes.append(item);
+    }
   }
+  tarjeta.append(rotulo, listaIngredientes);
   const preparacion = document.createElement("h4");
   preparacion.textContent = "Preparación · 1 persona";
   const pasos = document.createElement("ol");

@@ -179,9 +179,8 @@ main,.bar{width:min(1200px,92%);margin:0 auto}
 .receta-cabecera{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .receta-cabecera h3{margin:0;overflow-wrap:anywhere}
 .receta-tiempo{flex:none;padding:4px 9px;border-radius:999px;background:#e4efe1;color:#24543e;font-size:.8rem;font-weight:700}
-.receta-tarjeta p,.receta-tarjeta h4{margin:12px 0 0}
-.receta-tarjeta p strong{display:block}
-.receta-tarjeta ol{margin:6px 0 0;padding-inline-start:1.35rem}
+.receta-tarjeta h4{margin:12px 0 0}
+.receta-tarjeta ul,.receta-tarjeta ol{margin:6px 0 0;padding-inline-start:1.35rem}
 .receta-tarjeta li{margin-bottom:6px;overflow-wrap:anywhere}
 #recetas-estado:empty{display:none}
 
