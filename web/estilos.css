@@ -86,6 +86,11 @@ main,.bar{width:min(1200px,92%);margin:0 auto}
 .counts strong{display:block;font-size:28px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
 #available{color:var(--acento)}
 #notice:not(:empty){padding:12px 16px;border-radius:14px;background:var(--gris);margin:16px 0 0}
+#encuesta-satisfaccion{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:12px 0 0;padding:14px 16px;border:1px solid var(--borde);border-radius:14px;background:#f1f6ee}
+#encuesta-satisfaccion h2{font-size:17px}
+#encuesta-satisfaccion p{margin:4px 0 0;font-size:14px}
+.encuesta-acciones{display:flex;flex-wrap:wrap;gap:8px}
+.encuesta-acciones a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;text-decoration:none}
 
 /* Pestañas de apartados */
 .secciones{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:14px 0 12px;background:var(--fondo);overflow-x:auto;scrollbar-width:none}

@@ -278,6 +278,7 @@ formulario.addEventListener("submit", async evento => {
     });
     if (usuario !== usuarioActivo) return;
     formulario.reset();
+    if (typeof consultarEncuesta === "function") consultarEncuesta();
     buscarCodigo.reset();
     avisoCodigo.textContent = "";
     detenerCamara();

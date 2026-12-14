@@ -40,6 +40,7 @@ function aplicarVista() {
   if (usuarioActivo && recuperando) mostrarVistaCuenta("nueva");
   else if (!usuarioActivo && !formRecuperar.hidden) mostrarVistaCuenta("recuperar");
   else if (!usuarioActivo) mostrarVistaCuenta("pestanas");
+  if (typeof consultarEncuesta === "function") consultarEncuesta();
   if (dentro) setTimeout(() => {
     cargar();
     actualizarTelegram();

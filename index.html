@@ -8,15 +8,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="web/estilos.css?v=9">
+  <link rel="stylesheet" href="web/estilos.css?v=10">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous" defer></script>
-  <script src="web/supabase-config.js?v=9" defer></script>
-  <script src="web/cuenta.js?v=9" defer></script>
-  <script src="web/iconos.js?v=9" defer></script>
-  <script src="web/interfaz.js?v=9" defer></script>
-  <script src="web/codigos.js?v=9" defer></script>
-  <script src="web/telegram.js?v=9" defer></script>
-  <script src="web/recetas.js?v=9" defer></script>
+  <script src="web/supabase-config.js?v=10" defer></script>
+  <script src="web/cuenta.js?v=10" defer></script>
+  <script src="web/iconos.js?v=10" defer></script>
+  <script src="web/interfaz.js?v=10" defer></script>
+  <script src="web/codigos.js?v=10" defer></script>
+  <script src="web/telegram.js?v=10" defer></script>
+  <script src="web/recetas.js?v=10" defer></script>
+  <script src="web/encuesta.js?v=10" defer></script>
 </head>
 <body>
   <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>CaducaLess</strong></div></header>
@@ -74,6 +75,16 @@
       </div>
     </section>
     <p id="notice" role="status"></p>
+    <aside id="encuesta-satisfaccion" aria-labelledby="encuesta-titulo" hidden>
+      <div>
+        <h2 id="encuesta-titulo">¿Cómo te va con CaducaLess?</h2>
+        <p>Cuéntanos qué te ha resultado útil en una encuesta breve.</p>
+      </div>
+      <div class="encuesta-acciones">
+        <a id="encuesta-abrir" class="primary" href="https://docs.google.com/forms/d/e/1FAIpQLSeVFSVHlZJ2lekRDi5Rp0gzM3mr46qCAXX_ioiA9yARUtSYFw/viewform" target="_blank" rel="noopener noreferrer">Responder encuesta</a>
+        <button id="encuesta-cerrar" type="button" class="secundario">Ahora no</button>
+      </div>
+    </aside>
     <nav class="secciones" role="tablist" aria-label="Apartados de la despensa">
       <button type="button" role="tab" id="tab-registrar" aria-controls="diapo-registrar" aria-selected="true"><span aria-hidden="true">＋</span>Registrar</button>
       <button type="button" role="tab" id="tab-catalogo" aria-controls="diapo-catalogo" aria-selected="false" tabindex="-1"><span aria-hidden="true">▦</span>Catálogo</button>
