@@ -2,13 +2,14 @@ const origenWeb = "https://whoslucia.github.io";
 const cabeceras = {
   "Access-Control-Allow-Origin": origenWeb,
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Cache-Control": "no-store"
 };
 const url = Deno.env.get("SUPABASE_URL");
 const claveServidor = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const claveGemini = Deno.env.get("GEMINI_API_KEY");
 const modelo = "gemini-3.5-flash-lite";
+const limiteDiario = 10;
 
 // Únicos ingredientes extra que puede pedir una receta.
 const basicos = ["agua", "sal", "aceite", "pimienta"];
@@ -88,7 +89,7 @@ function validar(recetas, nombres) {
 
 Deno.serve(async peticion => {
   if (peticion.method === "OPTIONS") return new Response(null, { status: 204, headers: cabeceras });
-  if (peticion.method !== "POST") return salida(405, {});
+  if (!["GET", "POST"].includes(peticion.method)) return salida(405, {});
   const authorization = peticion.headers.get("Authorization");
   const apikey = peticion.headers.get("apikey");
   if (!authorization?.startsWith("Bearer ") || !apikey?.startsWith("sb_publishable_")) {
@@ -100,8 +101,18 @@ Deno.serve(async peticion => {
     const sesion = await fetch(url + "/auth/v1/user", { headers, signal: AbortSignal.timeout(6000) });
     if (!sesion.ok) return salida(401, { mensaje: "Vuelve a iniciar sesión para pedir recetas." });
     const { id } = await sesion.json();
-    if (!claveGemini) return salida(503, { mensaje: "El servicio de recetas aún no está activado." });
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", dateStyle: "short" }).format(new Date());
+    if (peticion.method === "GET") {
+      const filtrosCuota = new URLSearchParams({ select: "consultas", usuario_id: "eq." + id, dia: "eq." + hoy });
+      const cuota = await fetch(url + "/rest/v1/recetas_cuota?" + filtrosCuota, {
+        headers: { apikey: claveServidor, Authorization: "Bearer " + claveServidor },
+        signal: AbortSignal.timeout(6000)
+      });
+      if (!cuota.ok) return salida(502, {});
+      const [registro] = await cuota.json();
+      return salida(200, { restantes: Math.max(0, limiteDiario - (registro?.consultas ?? 0)) });
+    }
+    if (!claveGemini) return salida(503, { mensaje: "El servicio de recetas aún no está activado." });
     const filtros = new URLSearchParams({
       select: "nombre", usuario_id: "eq." + id, estado: "eq.disponible",
       fecha: "gte." + hoy, order: "fecha.asc,id.asc", limit: "10"
@@ -112,7 +123,7 @@ Deno.serve(async peticion => {
     if (!nombres.length) return salida(422, { mensaje: "Añade un alimento disponible cuya fecha de caducidad no haya pasado." });
     const reserva = await servidor("reservar_consulta_recetas", { usuario: id });
     if (!reserva.ok) throw Error("Cuota no disponible");
-    if (!await reserva.json()) return salida(429, { mensaje: "Espera 30 segundos entre consultas. El límite es de 10 al día." });
+    if (!await reserva.json()) return salida(429, { mensaje: `Espera 30 segundos entre consultas. El límite es de ${limiteDiario} al día.` });
     usuarioConCuota = id;
     const respuesta = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + modelo + ":generateContent", {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": claveGemini },

@@ -3,10 +3,34 @@
 const botonRecetas = document.querySelector("#sugerir-recetas");
 const estadoRecetas = document.querySelector("#recetas-estado");
 const listaRecetas = document.querySelector("#recetas-lista");
+const cuotaRecetas = document.querySelector("#recetas-cuota");
+const pestanaRecetas = document.querySelector("#tab-recetas");
 let consultaRecetas = 0;
+let revisionCuotaRecetas = 0;
+
+async function actualizarCuotaRecetas() {
+  if (!usuarioActivo) return;
+  const revision = ++revisionCuotaRecetas;
+  let mensaje = "Cuota no disponible";
+  try {
+    const { data, error } = await clienteSupabase.functions.invoke("recetas-caducaless", { method: "GET" });
+    if (!error && Number.isInteger(data?.restantes)) {
+      mensaje = data.restantes === 1 ? "1 consulta restante hoy" : `${data.restantes} consultas restantes hoy`;
+    }
+  } catch {
+    // El contador es informativo. La generación conserva sus propios avisos.
+  }
+  if (revision === revisionCuotaRecetas) cuotaRecetas.textContent = mensaje;
+}
+
+new MutationObserver(() => {
+  if (pestanaRecetas.getAttribute("aria-selected") === "true") void actualizarCuotaRecetas();
+}).observe(pestanaRecetas, { attributes: true, attributeFilter: ["aria-selected"] });
 
 function limpiarRecetas() {
   consultaRecetas++;
+  revisionCuotaRecetas++;
+  cuotaRecetas.textContent = "";
   listaRecetas.replaceChildren();
   estadoRecetas.textContent = "";
   botonRecetas.disabled = false;
@@ -27,11 +51,11 @@ function tarjetaReceta(receta) {
   const rotulo = document.createElement("h4");
   rotulo.textContent = "Lista de ingredientes · 1 persona";
   const listaIngredientes = document.createElement("ul");
-  for (const [ingredientes, estado] of [[receta.tienes, "en tu despensa"], [receta.faltan, "te falta"]]) {
+  for (const [ingredientes, estado] of [[receta.tienes, " (en tu despensa)"], [receta.faltan, ""]]) {
     for (const ingrediente of ingredientes) {
       const item = document.createElement("li");
       const cantidad = receta.cantidades?.[ingrediente];
-      item.textContent = ingrediente + (cantidad ? " · " + cantidad : "") + " (" + estado + ")";
+      item.textContent = ingrediente + (cantidad ? " · " + cantidad : "") + estado;
       listaIngredientes.append(item);
     }
   }
@@ -66,6 +90,9 @@ botonRecetas.addEventListener("click", async () => {
   } catch {
     if (turno === consultaRecetas) estadoRecetas.textContent = "No se pudo conectar con el servicio de recetas.";
   } finally {
-    if (turno === consultaRecetas) botonRecetas.disabled = false;
+    if (turno === consultaRecetas) {
+      botonRecetas.disabled = false;
+      void actualizarCuotaRecetas();
+    }
   }
 });
